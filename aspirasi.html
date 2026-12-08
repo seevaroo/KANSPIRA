@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fffdf5">
+  <meta name="description" content="Ruang Aspirasi Siswa Kantin SMK Negeri 20 Jakarta — 3 langkah cepat, tanpa login, bisa anonim.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KANSPIRA">
+  <title>Aspirasi Siswa — KANSPIRA SMKN 20 Jakarta</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <button type="button" id="brandMenuBtn" class="brand-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="appSidebar">
+        <img src="./icons/icon.svg" alt="Logo Kantin SMKN 20" class="brand-logo" width="40" height="40">
+        <div class="brand-text">
+          <span class="brand-title">KANSPIRA</span>
+          <span class="brand-sub">SMK Negeri 20 Jakarta • Ketuk untuk Menu</span>
+        </div>
+      </button>
+
+      <div class="header-actions">
+        <div class="header-btn-group">
+          <a href="./index.html" class="hdr-btn hdr-btn-yellow">Beranda</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Neo-Brutalist Sidebar Drawer -->
+  <div id="sidebarOverlay" class="sidebar-overlay hidden" aria-hidden="true"></div>
+  <aside id="appSidebar" class="app-sidebar" aria-label="Menu Navigasi" aria-hidden="true">
+    <div class="sidebar-head">
+      <div class="sidebar-brand">
+        <img src="./icons/icon.svg" alt="" class="brand-logo" width="36" height="36">
+        <div>
+          <div class="brand-title">KANSPIRA</div>
+          <div class="brand-sub">Menu Utama</div>
+        </div>
+      </div>
+      <button type="button" id="closeSidebarBtn" class="sidebar-close-btn" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Pilih Halaman">
+      <a href="./index.html" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">🏠</span>
+        <span class="snav-text">
+          <strong>Beranda</strong>
+          <small>Halaman utama aspirasi kantin</small>
+        </span>
+      </a>
+      <a href="./aspirasi.html" class="sidebar-nav-btn active" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">💬</span>
+        <span class="snav-text">
+          <strong>Ruang Aspirasi Siswa</strong>
+          <small>Isi survei &amp; saran kantin</small>
+        </span>
+      </a>
+      <a href="./index.html#guru" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">📊</span>
+        <span class="snav-text">
+          <strong>Dashboard Guru</strong>
+          <small>Analitik &amp; tindak lanjut (PIN)</small>
+        </span>
+      </a>
+      <a href="./faq.html" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">❓</span>
+        <span class="snav-text">
+          <strong>FAQ</strong>
+          <small>Pertanyaan yang sering diajukan</small>
+        </span>
+      </a>
+      <a href="./about.html" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">ℹ️</span>
+        <span class="snav-text">
+          <strong>About</strong>
+          <small>Tentang aplikasi &amp; versi</small>
+        </span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <span>🏫 SMK Negeri 20 Jakarta</span>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="app-main">
+    <!-- Cooldown Notice -->
+    <div id="cooldownBanner" class="cooldown-banner hidden" role="status" aria-live="polite">
+      <div class="cooldown-icon" aria-hidden="true">⏳</div>
+      <div class="cooldown-text">
+        <strong>Jeda Pengiriman Aktif</strong>
+        <p>Terima kasih sudah memberi aspirasi! Kamu bisa mengirim lagi dalam <span id="cooldownSeconds">30</span> detik.</p>
+      </div>
+    </div>
+
+    <!-- 3-Step Wizard Card -->
+    <div id="wizardCard" class="wizard-card">
+      <div class="window-bar" aria-hidden="true">
+        <div class="window-dots">
+          <span class="w-dot w-pink"></span>
+          <span class="w-dot w-yellow"></span>
+          <span class="w-dot w-mint"></span>
+        </div>
+        <span class="window-title">ASPIRASI_SISWA.EXE</span>
+      </div>
+
+      <!-- Progress Header -->
+      <div class="wizard-progress">
+        <div class="step-indicators" role="tablist" aria-label="Langkah Pengisian">
+          <div class="step-dot active" data-step-indicator="1">
+            <span class="dot-num">1</span>
+            <span class="dot-label">Profil &amp; Selera</span>
+          </div>
+          <div class="step-line" id="line1to2"></div>
+          <div class="step-dot" data-step-indicator="2">
+            <span class="dot-num">2</span>
+            <span class="dot-label">Penilaian</span>
+          </div>
+          <div class="step-line" id="line2to3"></div>
+          <div class="step-dot" data-step-indicator="3">
+            <span class="dot-num">3</span>
+            <span class="dot-label">Usulan &amp; Kondisi</span>
+          </div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressFill" class="progress-fill" style="width: 33.33%;"></div>
+        </div>
+      </div>
+
+      <form id="aspirationForm" novalidate>
+        <!-- STEP 1: Profil & Peta Selera -->
+        <div id="step1" class="wizard-step active">
+          <div class="step-header">
+            <span class="step-tag">Langkah 1 dari 3</span>
+            <h2>Kenalan Singkat &amp; Peta Selera</h2>
+            <p>Pilih kompetensi keahlianmu dan kategori makanan/minuman yang paling kamu suka di kantin.</p>
+          </div>
+
+          <div class="form-block">
+            <label class="block-label">
+              <span>Kompetensi Keahlian (Jurusan)</span>
+              <span class="req-pill">Wajib pilih 1</span>
+            </label>
+            <div id="majorChips" class="chip-grid major-grid" role="radiogroup" aria-label="Kompetensi Keahlian">
+              <button type="button" class="pill-chip" data-major="AKL" aria-pressed="false">
+                <span class="chip-code">AKL</span>
+                <span class="chip-desc">Akuntansi</span>
+              </button>
+              <button type="button" class="pill-chip" data-major="MP" aria-pressed="false">
+                <span class="chip-code">MP</span>
+                <span class="chip-desc">Manajemen Perkantoran</span>
+              </button>
+              <button type="button" class="pill-chip" data-major="BD / BR" aria-pressed="false">
+                <span class="chip-code">BD / BR</span>
+                <span class="chip-desc">Bisnis Digital &amp; Ritel</span>
+              </button>
+              <button type="button" class="pill-chip" data-major="LPS" aria-pressed="false">
+                <span class="chip-code">LPS</span>
+                <span class="chip-desc">Perbankan Syariah</span>
+              </button>
+              <button type="button" class="pill-chip" data-major="ML" aria-pressed="false">
+                <span class="chip-code">ML</span>
+                <span class="chip-desc">Manajemen Logistik</span>
+              </button>
+              <button type="button" class="pill-chip" data-major="RPL" aria-pressed="false">
+                <span class="chip-code">RPL</span>
+                <span class="chip-desc">Rekayasa Perangkat Lunak</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-block">
+            <label class="block-label">
+              <span>Kategori Makanan / Minuman Favorit</span>
+              <span class="req-pill">Boleh pilih &gt; 1</span>
+            </label>
+            <div id="categoryCards" class="visual-card-grid">
+              <button type="button" class="visual-card" data-category="Makanan Berat" aria-pressed="false">
+                <span class="vc-check" aria-hidden="true">✓</span>
+                <span class="vc-emoji" aria-hidden="true">🍛</span>
+                <span class="vc-title">Makanan Berat</span>
+                <span class="vc-sub">Nasi goreng, mie ayam, soto, geprek</span>
+              </button>
+              <button type="button" class="visual-card" data-category="Jajanan / Snack" aria-pressed="false">
+                <span class="vc-check" aria-hidden="true">✓</span>
+                <span class="vc-emoji" aria-hidden="true">🥟</span>
+                <span class="vc-title">Jajanan / Snack</span>
+                <span class="vc-sub">Risol, cilok, gorengan, dimsum, roti</span>
+              </button>
+              <button type="button" class="visual-card" data-category="Minuman Segar" aria-pressed="false">
+                <span class="vc-check" aria-hidden="true">✓</span>
+                <span class="vc-emoji" aria-hidden="true">🧋</span>
+                <span class="vc-title">Minuman Segar</span>
+                <span class="vc-sub">Es teh, jus buah, susu, air mineral</span>
+              </button>
+              <button type="button" class="visual-card" data-category="Makanan Sehat" aria-pressed="false">
+                <span class="vc-check" aria-hidden="true">✓</span>
+                <span class="vc-emoji" aria-hidden="true">🥗</span>
+                <span class="vc-title">Makanan Sehat</span>
+                <span class="vc-sub">Buah potong, salad, gado-gado, sayur</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Penilaian Cepat Berbasis Ekspresi -->
+        <div id="step2" class="wizard-step">
+          <div class="step-header">
+            <span class="step-tag">Langkah 2 dari 3</span>
+            <h2>Bagaimana Pengalamanmu di Kantin?</h2>
+            <p>Ketuk ekspresi yang paling menggambarkan kondisi kantin saat ini.</p>
+          </div>
+
+          <div id="ratingCardsContainer" class="rating-list">
+            <!-- Rendered dynamically by app.js -->
+          </div>
+        </div>
+
+        <!-- STEP 3: Usulan Menu, Waktu Kejadian & Keluhan Cepat -->
+        <div id="step3" class="wizard-step">
+          <div class="step-header">
+            <span class="step-tag">Langkah 3 dari 3</span>
+            <h2>Ceritakan Kondisi &amp; Usulan Menu</h2>
+            <p>Pilih waktu dan kondisi yang kamu alami — cukup sekali ketuk!</p>
+          </div>
+
+          <div class="form-block">
+            <label class="block-label">
+              <span>Kapan kamu ke kantin? (Waktu Kejadian)</span>
+              <span class="req-pill">Wajib pilih 1</span>
+            </label>
+            <div id="timeChips" class="time-grid" role="radiogroup" aria-label="Waktu Kejadian">
+              <button type="button" class="time-chip" data-time="Istirahat 1" aria-pressed="false">
+                <span class="time-emoji" aria-hidden="true">🌤️</span>
+                <span class="time-title">Istirahat 1</span>
+                <span class="time-sub">± 09.30 WIB</span>
+              </button>
+              <button type="button" class="time-chip" data-time="Istirahat 2" aria-pressed="false">
+                <span class="time-emoji" aria-hidden="true">☀️</span>
+                <span class="time-title">Istirahat 2</span>
+                <span class="time-sub">± 12.00 WIB</span>
+              </button>
+              <button type="button" class="time-chip" data-time="Jam Pulang" aria-pressed="false">
+                <span class="time-emoji" aria-hidden="true">🌇</span>
+                <span class="time-title">Jam Pulang</span>
+                <span class="time-sub">± 15.00 WIB</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-block">
+            <label class="block-label">
+              <span>Kondisi &amp; Keluhan yang Kamu Rasakan</span>
+              <span class="opt-pill">Opsional, pilih sesuai kondisi</span>
+            </label>
+            <div id="complaintGroups" class="complaint-groups">
+              <div class="complaint-group">
+                <span class="group-label">🌡️ Kepadatan &amp; Suhu</span>
+                <div class="quick-chips">
+                  <button type="button" class="quick-chip" data-complaint="Panas / Gerah" aria-pressed="false">Panas / Gerah</button>
+                  <button type="button" class="quick-chip" data-complaint="Penuh banget" aria-pressed="false">Penuh banget</button>
+                  <button type="button" class="quick-chip" data-complaint="Kurang kursi" aria-pressed="false">Kurang kursi</button>
+                </div>
+              </div>
+              <div class="complaint-group">
+                <span class="group-label">🧹 Fasilitas &amp; Kebersihan</span>
+                <div class="quick-chips">
+                  <button type="button" class="quick-chip" data-complaint="Tempatnya jadul" aria-pressed="false">Tempatnya jadul</button>
+                  <button type="button" class="quick-chip" data-complaint="Meja kotor" aria-pressed="false">Meja kotor</button>
+                  <button type="button" class="quick-chip" data-complaint="Alat bersih-bersih kurang" aria-pressed="false" title="Sapu &amp; pel terbatas">Alat bersih-bersih kurang</button>
+                </div>
+              </div>
+              <div class="complaint-group">
+                <span class="group-label">🍽️ Layanan &amp; Menu</span>
+                <div class="quick-chips">
+                  <button type="button" class="quick-chip" data-complaint="Antre lama" aria-pressed="false">Antre lama</button>
+                  <button type="button" class="quick-chip" data-complaint="Menu itu-itu aja" aria-pressed="false">Menu itu-itu aja</button>
+                  <button type="button" class="quick-chip" data-complaint="Harga kemahalan" aria-pressed="false">Harga kemahalan</button>
+                  <button type="button" class="quick-chip" data-complaint="Request menu baru" aria-pressed="false">Request menu baru</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-block">
+            <label for="menuSuggestion" class="block-label">
+              <span>Usulan Menu Spesifik</span>
+              <span class="opt-pill">Opsional</span>
+            </label>
+            <input
+              type="text"
+              id="menuSuggestion"
+              class="modern-input"
+              maxlength="80"
+              placeholder="Contoh: Nasi Ayam Katsu, Es Jeruk Murni, Salad Buah..."
+              autocomplete="off"
+            >
+            <div class="menu-presets" aria-label="Contoh usulan menu cepat">
+              <button type="button" class="preset-tag" data-preset="Nasi Ayam Katsu">+ Nasi Ayam Katsu</button>
+              <button type="button" class="preset-tag" data-preset="Salad Buah">+ Salad Buah</button>
+              <button type="button" class="preset-tag" data-preset="Es Jeruk Segar">+ Es Jeruk Segar</button>
+              <button type="button" class="preset-tag" data-preset="Dimsum Mentai">+ Dimsum Mentai</button>
+            </div>
+          </div>
+
+          <div class="form-block">
+            <label for="notesInput" class="block-label">
+              <span>Catatan / Aspirasi Tambahan</span>
+              <span class="opt-pill">Opsional</span>
+            </label>
+            <textarea
+              id="notesInput"
+              class="modern-textarea"
+              rows="3"
+              maxlength="320"
+              placeholder="Tulis masukan jujurmu di sini agar pembina &amp; pengelola kantin bisa langsung menindaklanjuti..."
+            ></textarea>
+          </div>
+
+          <div class="anon-box">
+            <div class="anon-info">
+              <span class="anon-title">🕵️ Mode Anonim</span>
+              <span class="anon-desc">Identitasmu disembunyikan agar bebas berpendapat secara jujur.</span>
+            </div>
+            <label class="switch" aria-label="Aktifkan Mode Anonim">
+              <input type="checkbox" id="anonymousToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div id="identityWrap" class="identity-wrap hidden">
+            <label for="studentName" class="block-label">
+              <span>Nama / Kelas (Opsional)</span>
+            </label>
+            <input
+              type="text"
+              id="studentName"
+              class="modern-input"
+              maxlength="50"
+              placeholder="Contoh: Raka - XI RPL 1"
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <!-- Wizard Footer Navigation -->
+        <div class="wizard-footer">
+          <button type="button" id="prevStepBtn" class="btn-secondary hidden">
+            ← Kembali
+          </button>
+          <button type="button" id="nextStepBtn" class="btn-primary">
+            Lanjut →
+          </button>
+          <button type="submit" id="submitAspirationBtn" class="btn-submit hidden">
+            Kirim Aspirasi 🚀
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Success State -->
+    <div id="studentSuccess" class="success-card hidden" role="status" aria-live="polite">
+      <div class="success-icon-wrap" aria-hidden="true">🎉</div>
+      <h2>Aspirasi Berhasil Terkirim!</h2>
+      <p>Terima kasih sudah ikut memajukan kantin SMKN 20 Jakarta. Masukanmu langsung tercatat untuk dievaluasi pembina kantin.</p>
+      <div id="successSummary" class="success-summary"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+        <button type="button" id="sendAnotherBtn" class="btn-primary" style="margin-left:0;">
+          Isi Aspirasi Lagi
+        </button>
+        <a href="./index.html" class="btn-secondary" style="text-decoration:none;">
+          Kembali ke Beranda
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

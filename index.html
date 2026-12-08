@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fffdf5">
+  <meta name="description" content="Sistem Evaluasi & Aspirasi Kantin SMK Negeri 20 Jakarta. Ruang aspirasi siswa tanpa login dan dashboard evaluasi real-time untuk guru & pembina kantin.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KANSPIRA">
+  <title>KANSPIRA — Evaluasi &amp; Aspirasi Kantin SMKN 20 Jakarta</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <button type="button" id="brandMenuBtn" class="brand-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="appSidebar">
+        <img src="./icons/icon.svg" alt="Logo Kantin SMKN 20" class="brand-logo" width="40" height="40">
+        <div class="brand-text">
+          <span class="brand-title">KANSPIRA</span>
+          <span class="brand-sub">SMK Negeri 20 Jakarta • Ketuk untuk Menu</span>
+        </div>
+      </button>
+
+      <div class="header-actions">
+        <button type="button" id="installPwaBtn" class="btn-install hidden" aria-label="Instal Aplikasi">
+          <span aria-hidden="true">📲</span>
+          <span>Instal</span>
+        </button>
+        <div class="header-btn-group">
+          <a href="./about.html" class="hdr-btn hdr-btn-white">About</a>
+          <a href="./aspirasi.html" class="hdr-btn hdr-btn-yellow">Isi Aspirasi</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Neo-Brutalist Sidebar Drawer -->
+  <div id="sidebarOverlay" class="sidebar-overlay hidden" aria-hidden="true"></div>
+  <aside id="appSidebar" class="app-sidebar" aria-label="Menu Navigasi" aria-hidden="true">
+    <div class="sidebar-head">
+      <div class="sidebar-brand">
+        <img src="./icons/icon.svg" alt="" class="brand-logo" width="36" height="36">
+        <div>
+          <div class="brand-title">KANSPIRA</div>
+          <div class="brand-sub">Menu Utama</div>
+        </div>
+      </div>
+      <button type="button" id="closeSidebarBtn" class="sidebar-close-btn" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Pilih Halaman">
+      <button type="button" class="sidebar-nav-btn active" data-tab="student" aria-pressed="true">
+        <span class="snav-icon" aria-hidden="true">🏠</span>
+        <span class="snav-text">
+          <strong>Beranda</strong>
+          <small>Halaman utama aspirasi kantin</small>
+        </span>
+      </button>
+      <a href="./aspirasi.html" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">💬</span>
+        <span class="snav-text">
+          <strong>Ruang Aspirasi Siswa</strong>
+          <small>Isi survei &amp; saran kantin</small>
+        </span>
+      </a>
+      <button type="button" class="sidebar-nav-btn" data-tab="teacher" aria-pressed="false">
+        <span class="snav-icon" aria-hidden="true">📊</span>
+        <span class="snav-text">
+          <strong>Dashboard Guru</strong>
+          <small>Analitik &amp; tindak lanjut (PIN)</small>
+        </span>
+      </button>
+      <a href="./faq.html" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">❓</span>
+        <span class="snav-text">
+          <strong>FAQ</strong>
+          <small>Pertanyaan yang sering diajukan</small>
+        </span>
+      </a>
+      <a href="./about.html" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">ℹ️</span>
+        <span class="snav-text">
+          <strong>About</strong>
+          <small>Tentang aplikasi &amp; versi</small>
+        </span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <span>🏫 SMK Negeri 20 Jakarta</span>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="app-main app-main-full">
+    <!-- ==================== VIEW 1: RUANG ASPIRASI SISWA ==================== -->
+    <section id="studentView" class="view-section active" aria-labelledby="studentHeroTitle">
+      <!-- Neo-Brutalist Full-Bleed Hero Section (Valor-inspired) -->
+      <div class="valor-hero">
+        <div class="valor-hero-inner">
+          <div class="valor-hero-grid">
+            <div class="valor-hero-left">
+              <div class="hero-badges">
+                <span class="badge badge-yellow">⚡ TANPA LOGIN</span>
+                <span class="badge badge-mint">⏱️ &lt; 30 DETIK</span>
+                <span class="badge badge-pink">🛡️ BISA ANONIM</span>
+              </div>
+              <h1 id="studentHeroTitle" class="hero-title">SUARAMU BIKIN<br><span class="title-highlight">KANTIN MAKIN NYAMAN!</span></h1>
+              <p class="hero-subtitle">Pilih jurusan, kasih ekspresi penilaian, dan sampaikan usulan menu atau kondisi kantin secara jujur.</p>
+              <div class="hero-cta-row">
+                <a href="./aspirasi.html" class="btn-hero-yellow">Isi Aspirasi Sekarang →</a>
+                <a href="./faq.html" class="btn-hero-outline" style="text-decoration:none;">FAQ &gt;</a>
+              </div>
+            </div>
+
+            <div class="valor-hero-right" aria-hidden="true">
+              <div class="hero-star hero-star-pink">✦</div>
+              <div class="hero-flower">✿</div>
+              <div class="valor-yellow-frame">
+                <div class="frame-inner-art">
+                  <div class="art-badge-top">🏫 SMKN 20 JAKARTA</div>
+                  <div class="art-emoji-cluster">🍱 🧋 🥗</div>
+                  <div class="art-caption">Kantin Bersih, Nyaman &amp; Ramah Pelajar</div>
+                </div>
+              </div>
+              <div class="hero-stamp-circle">KANTIN<br>SMKN 20</div>
+              <svg class="hero-arrow-svg" viewBox="0 0 180 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 14 C 38 62, 74 62, 84 40 C 90 26, 72 22, 68 36 C 64 52, 118 60, 168 16" stroke="#111111" stroke-width="3" stroke-linecap="round"/>
+                <path d="M154 14 L170 14 L166 30" stroke="#111111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="valor-cards-row">
+            <div class="valor-mini-card vcard-purple">
+              "Kebersihan meja, lantai &amp; alat piket kantin makin terjaga."
+            </div>
+            <div class="valor-mini-card vcard-pink">
+              "Harga jajanan &amp; makanan pas sama uang saku pelajar."
+            </div>
+            <div class="valor-mini-card vcard-coral">
+              "Bisa request menu baru favorit langsung ke pembina!"
+            </div>
+            <div class="valor-mini-card vcard-mint">
+              "Antrean Istirahat 1 &amp; 2 lebih tertib dan nyaman."
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Neo-Brutalist Marquee Strip -->
+      <div class="brutal-marquee brutal-marquee-full" aria-hidden="true">
+        <div class="marquee-track">
+          <span>✦ TANPA NAMA, TANPA TAKUT</span>
+          <span>✦ LANGSUNG DIEVALUASI PEMBINA</span>
+          <span>✦ SMKN 20 JAKARTA</span>
+          <span>✦ 3 LANGKAH CEPAT</span>
+          <span>✦ USULKAN MENU FAVORITMU</span>
+          <span>✦ TANPA NAMA, TANPA TAKUT</span>
+          <span>✦ LANGSUNG DIEVALUASI PEMBINA</span>
+          <span>✦ SMKN 20 JAKARTA</span>
+          <span>✦ 3 LANGKAH CEPAT</span>
+          <span>✦ USULKAN MENU FAVORITMU</span>
+          <span>✦ TANPA NAMA, TANPA TAKUT</span>
+          <span>✦ LANGSUNG DIEVALUASI PEMBINA</span>
+          <span>✦ SMKN 20 JAKARTA</span>
+          <span>✦ 3 LANGKAH CEPAT</span>
+          <span>✦ USULKAN MENU FAVORITMU</span>
+          <span>✦ TANPA NAMA, TANPA TAKUT</span>
+          <span>✦ LANGSUNG DIEVALUASI PEMBINA</span>
+          <span>✦ SMKN 20 JAKARTA</span>
+          <span>✦ 3 LANGKAH CEPAT</span>
+          <span>✦ USULKAN MENU FAVORITMU</span>
+        </div>
+      </div>
+
+      <!-- Bottom White Section (Valor-inspired) -->
+      <div class="valor-bottom-cta">
+        <span class="bottom-deco-star bstar-left" aria-hidden="true">✦</span>
+        <span class="bottom-deco-star bstar-right" aria-hidden="true">✦</span>
+        <h2>Kantin SMKN 20 Jakarta dalam satu ruang aspirasi siswa.</h2>
+        <p>Sampaikan penilaian jujur dalam 3 langkah mudah — tanpa login, bisa anonim, langsung dibaca pembina.</p>
+        <a href="./faq.html" class="btn-hero-yellow">Learn more</a>
+      </div>
+
+      <footer class="app-footer">
+        <p>&copy; 2026 <strong>KANSPIRA</strong> &bull; SMK Negeri 20 Jakarta. All rights reserved.</p>
+      </footer>
+    </section>
+
+    <!-- ==================== VIEW 2: DASHBOARD EVALUASI GURU ==================== -->
+    <section id="teacherView" class="view-section teacher-container" aria-label="Dashboard Evaluasi Guru">
+      <!-- PIN Gate -->
+      <div id="pinGate" class="pin-gate">
+        <div class="pin-card">
+          <div class="window-bar window-bar-blue" aria-hidden="true">
+            <div class="window-dots">
+              <span class="w-dot w-yellow"></span>
+              <span class="w-dot w-pink"></span>
+              <span class="w-dot w-mint"></span>
+            </div>
+            <span class="window-title" style="color:#fff;">ADMIN_LOCK.EXE</span>
+          </div>
+          <div class="pin-card-body">
+          <div class="pin-lock-icon" aria-hidden="true">🔐</div>
+          <h2>Dashboard Guru &amp; Pembina</h2>
+          <p class="pin-subtitle">Masukkan PIN 4 digit untuk melihat analitik kepuasan kantin &amp; menindaklanjuti aspirasi siswa.</p>
+
+          <div id="pinDots" class="pin-dots" aria-label="Indikator PIN">
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+          </div>
+
+          <p id="pinError" class="pin-error" role="alert"></p>
+
+          <div class="keypad" role="group" aria-label="Keypad PIN">
+            <button type="button" class="key-btn" data-key="1">1</button>
+            <button type="button" class="key-btn" data-key="2">2</button>
+            <button type="button" class="key-btn" data-key="3">3</button>
+            <button type="button" class="key-btn" data-key="4">4</button>
+            <button type="button" class="key-btn" data-key="5">5</button>
+            <button type="button" class="key-btn" data-key="6">6</button>
+            <button type="button" class="key-btn" data-key="7">7</button>
+            <button type="button" class="key-btn" data-key="8">8</button>
+            <button type="button" class="key-btn" data-key="9">9</button>
+            <button type="button" class="key-btn key-action" data-key="clear" aria-label="Hapus semua">C</button>
+            <button type="button" class="key-btn" data-key="0">0</button>
+            <button type="button" class="key-btn key-action" data-key="back" aria-label="Hapus satu digit">⌫</button>
+          </div>
+
+          <p class="pin-hint">PIN Default Pembina: <strong>2020</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unlocked Dashboard Content -->
+      <div id="dashboardContent" class="dashboard-content hidden">
+        <div class="dash-header">
+          <div>
+            <div class="dash-title-row">
+              <h1>Dashboard Evaluasi Kantin</h1>
+              <span class="live-badge"><span class="pulse-dot"></span> Real-time</span>
+            </div>
+            <p class="dash-sub">Pemetaan selera, indeks kepuasan, &amp; rekomendasi tindakan nyata SMKN 20 Jakarta.</p>
+          </div>
+          <div class="dash-actions">
+            <button type="button" id="exportCsvBtn" class="btn-outline" title="Unduh rekap data CSV">
+              📥 Ekspor CSV
+            </button>
+            <button type="button" id="resetDemoBtn" class="btn-outline" title="Kembalikan data contoh awal">
+              🔄 Reset Demo
+            </button>
+            <button type="button" id="lockDashBtn" class="btn-lock" title="Kunci kembali dashboard">
+              🔒 Kunci
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Grid -->
+        <div id="kpiGrid" class="kpi-grid">
+          <!-- Rendered by app.js -->
+        </div>
+
+        <!-- Analytics Two-Column Grid -->
+        <div class="analytics-grid">
+          <!-- Left Column: Indicator Scores & Auto Recommendations -->
+          <div class="analytics-col">
+            <article class="panel-card">
+              <div class="panel-head">
+                <h3>📈 Skor 4 Indikator Utama</h3>
+                <span class="panel-tag">Skala 1–5</span>
+              </div>
+              <div id="indicatorBars" class="indicator-bars">
+                <!-- Rendered by app.js -->
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-head">
+                <h3>💡 Rekomendasi Evaluasi Otomatis</h3>
+                <span class="panel-tag">Berbasis Masalah Nyata</span>
+              </div>
+              <div id="recommendationsList" class="recommendations-list">
+                <!-- Rendered by app.js -->
+              </div>
+            </article>
+          </div>
+
+          <!-- Right Column: Taste Map, Top Menu Requests, Peak Hours & Majors -->
+          <div class="analytics-col">
+            <article class="panel-card">
+              <div class="panel-head">
+                <h3>🍽️ Peta Selera Makanan Siswa</h3>
+                <span class="panel-tag">Kategori Favorit</span>
+              </div>
+              <div id="tasteChart" class="taste-chart">
+                <!-- Rendered by app.js -->
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-head">
+                <h3>🔥 Menu Permintaan Terbanyak</h3>
+                <span class="panel-tag">Usulan Siswa</span>
+              </div>
+              <div id="topMenusList" class="top-menus-list">
+                <!-- Rendered by app.js -->
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-head">
+                <h3>⏰ Kepadatan Waktu &amp; Partisipasi Jurusan</h3>
+                <span class="panel-tag">Peak Hour</span>
+              </div>
+              <div id="peakAndMajors" class="peak-majors">
+                <!-- Rendered by app.js -->
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Feed Tindak Lanjut Aspirasi -->
+        <section class="feed-section" aria-labelledby="feedTitle">
+          <div class="feed-header">
+            <div>
+              <h2 id="feedTitle">💬 Feed Tindak Lanjut Aspirasi</h2>
+              <p>Tinjau masukan siswa dalam tampilan kartu ulasan dan tandai yang sudah ditindaklanjuti.</p>
+            </div>
+            <div class="feed-controls">
+              <div class="filter-pills" id="statusFilterGroup" role="group" aria-label="Filter Status Evaluasi">
+                <button type="button" class="filter-pill active" data-status="all">Semua</button>
+                <button type="button" class="filter-pill" data-status="pending">Belum Dievaluasi</button>
+                <button type="button" class="filter-pill" data-status="done">Sudah Dievaluasi</button>
+              </div>
+              <div class="filter-selects">
+                <select id="timeFilter" class="modern-select" aria-label="Filter Waktu Kejadian">
+                  <option value="all">Semua Waktu</option>
+                  <option value="Istirahat 1">Istirahat 1</option>
+                  <option value="Istirahat 2">Istirahat 2</option>
+                  <option value="Jam Pulang">Jam Pulang</option>
+                </select>
+                <select id="topicFilter" class="modern-select" aria-label="Filter Keluhan atau Topik">
+                  <option value="all">Semua Keluhan</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="aspirationsFeed" class="feed-grid">
+            <!-- Rendered by app.js -->
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

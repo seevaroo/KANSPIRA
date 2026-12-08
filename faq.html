@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fffdf5">
+  <meta name="description" content="Pertanyaan yang sering diajukan (FAQ) seputar Sistem Evaluasi & Aspirasi Kantin SMK Negeri 20 Jakarta.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KANSPIRA">
+  <title>FAQ — KANSPIRA SMKN 20 Jakarta</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <button type="button" id="brandMenuBtn" class="brand-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="appSidebar">
+        <img src="./icons/icon.svg" alt="Logo Kantin SMKN 20" class="brand-logo" width="40" height="40">
+        <div class="brand-text">
+          <span class="brand-title">KANSPIRA</span>
+          <span class="brand-sub">SMK Negeri 20 Jakarta • Ketuk untuk Menu</span>
+        </div>
+      </button>
+
+      <div class="header-actions">
+        <div class="header-btn-group">
+          <a href="./about.html" class="hdr-btn hdr-btn-white">About</a>
+          <a href="./aspirasi.html" class="hdr-btn hdr-btn-yellow">Isi Aspirasi</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Neo-Brutalist Sidebar Drawer -->
+  <div id="sidebarOverlay" class="sidebar-overlay hidden" aria-hidden="true"></div>
+  <aside id="appSidebar" class="app-sidebar" aria-label="Menu Navigasi" aria-hidden="true">
+    <div class="sidebar-head">
+      <div class="sidebar-brand">
+        <img src="./icons/icon.svg" alt="" class="brand-logo" width="36" height="36">
+        <div>
+          <div class="brand-title">KANSPIRA</div>
+          <div class="brand-sub">Menu Utama</div>
+        </div>
+      </div>
+      <button type="button" id="closeSidebarBtn" class="sidebar-close-btn" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Pilih Halaman">
+      <a href="./index.html" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">🏠</span>
+        <span class="snav-text">
+          <strong>Beranda</strong>
+          <small>Halaman utama aspirasi kantin</small>
+        </span>
+      </a>
+      <a href="./aspirasi.html" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">💬</span>
+        <span class="snav-text">
+          <strong>Ruang Aspirasi Siswa</strong>
+          <small>Isi survei &amp; saran kantin</small>
+        </span>
+      </a>
+      <a href="./index.html#guru" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">📊</span>
+        <span class="snav-text">
+          <strong>Dashboard Guru</strong>
+          <small>Analitik &amp; tindak lanjut (PIN)</small>
+        </span>
+      </a>
+      <a href="./faq.html" class="sidebar-nav-btn active" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">❓</span>
+        <span class="snav-text">
+          <strong>FAQ</strong>
+          <small>Pertanyaan yang sering diajukan</small>
+        </span>
+      </a>
+      <a href="./about.html" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">ℹ️</span>
+        <span class="snav-text">
+          <strong>About</strong>
+          <small>Tentang aplikasi &amp; versi</small>
+        </span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <span>🏫 SMK Negeri 20 Jakarta</span>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="app-main">
+    <div class="subpage-wrap">
+      <div class="subpage-top-bar">
+        <a href="./index.html" class="btn-secondary" style="text-decoration:none;">← Kembali ke Beranda</a>
+      </div>
+
+      <div class="wizard-card">
+        <div class="window-bar" aria-hidden="true">
+          <div class="window-dots">
+            <span class="w-dot w-pink"></span>
+            <span class="w-dot w-yellow"></span>
+            <span class="w-dot w-mint"></span>
+          </div>
+          <span class="window-title">FAQ_KANTIN.EXE</span>
+        </div>
+
+        <div class="subpage-body">
+          <span class="step-tag">Pusat Bantuan</span>
+          <h1 class="subpage-title">Pertanyaan yang Sering Diajukan (FAQ)</h1>
+          <p class="subpage-lead">Semua yang perlu kamu tahu tentang cara menyampaikan aspirasi dan evaluasi kantin SMKN 20 Jakarta.</p>
+
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>Apakah siswa harus membuat akun atau login dulu?</summary>
+              <p>Tidak perlu. Ruang Aspirasi Siswa dirancang bebas hambatan tanpa login agar siswa bisa langsung mengisi masukan dalam waktu kurang dari 30 detik.</p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Apakah identitas saya aman jika mengisi kritik jujur?</summary>
+              <p>Ya, secara bawaan <strong>Mode Anonim</strong> aktif. Nama atau kelas tidak wajib diisi, sehingga kamu bebas menyampaikan kritik atau saran dengan jujur.</p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Kenapa ada jeda waktu 30 detik setelah mengirim aspirasi?</summary>
+              <p>Jeda pengiriman (<em>cooldown</em>) selama 30 detik berfungsi untuk mencegah pengiriman berulang (<em>spam</em>) yang tidak disengaja agar data evaluasi tetap akurat.</p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Bagaimana cara guru atau pembina melihat hasil aspirasi?</summary>
+              <p>Ketuk logo <strong>KANSPIRA</strong> di pojok kiri atas untuk membuka menu sidebar, lalu pilih <strong>Dashboard Guru</strong> dan masukkan PIN 4 digit (default: <code>2020</code>).</p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Apakah aplikasi ini bisa diinstal di HP Android?</summary>
+              <p>Bisa. Aplikasi ini sudah mendukung <strong>PWA</strong> sehingga dapat diinstal langsung dari browser Chrome ("Tambahkan ke Layar Utama") atau dikemas menjadi file <code>.APK</code> via PWABuilder.</p>
+            </details>
+          </div>
+
+          <div class="subpage-cta-box">
+            <span>Punya masukan untuk kantin hari ini?</span>
+            <a href="./aspirasi.html" class="btn-hero-yellow">Isi Aspirasi Sekarang →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <script src="./app.js"></script>
+</body>
+</html>

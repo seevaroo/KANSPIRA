@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fffdf5">
+  <meta name="description" content="Tentang aplikasi dan versi Sistem Evaluasi & Aspirasi Kantin SMK Negeri 20 Jakarta.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KANSPIRA">
+  <title>About — KANSPIRA SMKN 20 Jakarta</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <button type="button" id="brandMenuBtn" class="brand-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="appSidebar">
+        <img src="./icons/icon.svg" alt="Logo Kantin SMKN 20" class="brand-logo" width="40" height="40">
+        <div class="brand-text">
+          <span class="brand-title">KANSPIRA</span>
+          <span class="brand-sub">SMK Negeri 20 Jakarta • Ketuk untuk Menu</span>
+        </div>
+      </button>
+
+      <div class="header-actions">
+        <div class="header-btn-group">
+          <a href="./about.html" class="hdr-btn hdr-btn-white">About</a>
+          <a href="./aspirasi.html" class="hdr-btn hdr-btn-yellow">Isi Aspirasi</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Neo-Brutalist Sidebar Drawer -->
+  <div id="sidebarOverlay" class="sidebar-overlay hidden" aria-hidden="true"></div>
+  <aside id="appSidebar" class="app-sidebar" aria-label="Menu Navigasi" aria-hidden="true">
+    <div class="sidebar-head">
+      <div class="sidebar-brand">
+        <img src="./icons/icon.svg" alt="" class="brand-logo" width="36" height="36">
+        <div>
+          <div class="brand-title">KANSPIRA</div>
+          <div class="brand-sub">Menu Utama</div>
+        </div>
+      </div>
+      <button type="button" id="closeSidebarBtn" class="sidebar-close-btn" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Pilih Halaman">
+      <a href="./index.html" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">🏠</span>
+        <span class="snav-text">
+          <strong>Beranda</strong>
+          <small>Halaman utama aspirasi kantin</small>
+        </span>
+      </a>
+      <a href="./aspirasi.html" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">💬</span>
+        <span class="snav-text">
+          <strong>Ruang Aspirasi Siswa</strong>
+          <small>Isi survei &amp; saran kantin</small>
+        </span>
+      </a>
+      <a href="./index.html#guru" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">📊</span>
+        <span class="snav-text">
+          <strong>Dashboard Guru</strong>
+          <small>Analitik &amp; tindak lanjut (PIN)</small>
+        </span>
+      </a>
+      <a href="./faq.html" class="sidebar-nav-btn" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">❓</span>
+        <span class="snav-text">
+          <strong>FAQ</strong>
+          <small>Pertanyaan yang sering diajukan</small>
+        </span>
+      </a>
+      <a href="./about.html" class="sidebar-nav-btn active" style="text-decoration:none;">
+        <span class="snav-icon" aria-hidden="true">ℹ️</span>
+        <span class="snav-text">
+          <strong>About</strong>
+          <small>Tentang aplikasi &amp; versi</small>
+        </span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <span>🏫 SMK Negeri 20 Jakarta</span>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="app-main">
+    <div class="subpage-wrap">
+      <div class="subpage-top-bar">
+        <a href="./index.html" class="btn-secondary" style="text-decoration:none;">← Kembali ke Beranda</a>
+      </div>
+
+      <div class="wizard-card">
+        <div class="window-bar window-bar-blue" aria-hidden="true">
+          <div class="window-dots">
+            <span class="w-dot w-yellow"></span>
+            <span class="w-dot w-pink"></span>
+            <span class="w-dot w-mint"></span>
+          </div>
+          <span class="window-title" style="color:#fff;">ABOUT_APP.EXE</span>
+        </div>
+
+        <div class="subpage-body">
+          <div class="about-app-head">
+            <img src="./icons/icon.svg" alt="Logo Kantin SMKN 20" class="brand-logo" width="52" height="52">
+            <div>
+              <h1 class="subpage-title" style="margin-bottom:4px;">KANSPIRA</h1>
+              <span class="about-version-badge">Versi 1.0.0 • PWA / Siap .APK</span>
+            </div>
+          </div>
+
+          <p class="subpage-lead" style="margin-top:14px;">
+            Sistem Evaluasi &amp; Aspirasi Kantin <strong>SMK Negeri 20 Jakarta</strong> adalah aplikasi web interaktif yang menjembatani suara siswa dan evaluasi pengelola kantin secara cepat, jujur, dan terukur.
+          </p>
+
+          <div class="about-meta-list" style="margin-bottom:20px;">
+            <div class="about-meta-item">
+              <span>🏫 Sekolah</span>
+              <strong>SMK Negeri 20 Jakarta</strong>
+            </div>
+            <div class="about-meta-item">
+              <span>📱 Platform</span>
+              <strong>Web Mobile, Desktop &amp; Android (.APK)</strong>
+            </div>
+            <div class="about-meta-item">
+              <span>⚙️ Versi Build</span>
+              <strong>v1.0.0 (Neo-Brutalism Edition)</strong>
+            </div>
+            <div class="about-meta-item">
+              <span>🛠️ Teknologi</span>
+              <strong>HTML5, CSS3, Vanilla JS, PWA &amp; Service Worker</strong>
+            </div>
+            <div class="about-meta-item">
+              <span>🔐 Akses Hibrida</span>
+              <strong>Tanpa Login (Siswa) • PIN 4 Digit (Guru)</strong>
+            </div>
+            <div class="about-meta-item">
+              <span>👨‍💻 Pembuat</span>
+              <strong>Alvaro Raka Pratama XII-RPL</strong>
+            </div>
+          </div>
+
+          <div class="subpage-cta-box">
+            <span>Siap mencoba atau menyampaikan aspirasi?</span>
+            <a href="./aspirasi.html" class="btn-hero-yellow">Isi Aspirasi Sekarang →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "id": "./",
+  "name": "KANSPIRA — Evaluasi & Aspirasi Kantin SMKN 20 Jakarta",
+  "short_name": "KANSPIRA",
+  "description": "Ruang aspirasi siswa bebas hambatan dan dashboard evaluasi real-time untuk kantin SMK Negeri 20 Jakarta.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fffdf5",
+  "theme_color": "#fffdf5",
+  "lang": "id-ID",
+  "dir": "ltr",
+  "categories": ["education", "food", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
