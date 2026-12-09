@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="KANSPIRA">
-  <title>About — KANSPIRA SMKN 20 Jakarta</title>
+  <title>Tentang — KANSPIRA SMKN 20 Jakarta</title>
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
@@ -22,19 +22,30 @@
   <!-- Top App Header -->
   <header class="app-header">
     <div class="header-inner">
-      <button type="button" id="brandMenuBtn" class="brand-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="appSidebar">
-        <img src="./icons/icon.svg" alt="Logo Kantin SMKN 20" class="brand-logo" width="40" height="40">
+      <a href="./index.html" class="brand-link" aria-label="KANSPIRA - kembali ke Beranda">
+        <img src="./icons/icon.svg" alt="Logo KANSPIRA" class="brand-logo" width="40" height="40">
         <div class="brand-text">
           <span class="brand-title">KANSPIRA</span>
-          <span class="brand-sub">SMK Negeri 20 Jakarta • Ketuk untuk Menu</span>
+          <span class="brand-sub">SMK Negeri 20 Jakarta</span>
         </div>
-      </button>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Navigasi Utama">
+        <a href="./index.html" class="nav-link">Beranda</a>
+        <a href="./faq.html" class="nav-link">FAQ</a>
+        <a href="./about.html" class="nav-link active">Tentang</a>
+        <a href="./index.html#guru" class="nav-link">🔒 Dashboard Guru</a>
+      </nav>
 
       <div class="header-actions">
-        <div class="header-btn-group">
-          <a href="./about.html" class="hdr-btn hdr-btn-white">About</a>
-          <a href="./aspirasi.html" class="hdr-btn hdr-btn-yellow">Isi Aspirasi</a>
-        </div>
+        <button type="button" id="installPwaBtn" class="btn-install hidden" aria-label="Instal Aplikasi">
+          <span aria-hidden="true">📲</span>
+          <span>Instal</span>
+        </button>
+        <a href="./aspirasi.html" class="hdr-btn hdr-btn-yellow">Isi Aspirasi</a>
+        <button type="button" id="brandMenuBtn" class="hamburger-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="appSidebar">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
   </header>
@@ -54,38 +65,38 @@
     </div>
 
     <nav class="sidebar-nav" aria-label="Pilih Halaman">
-      <a href="./index.html" class="sidebar-nav-btn" style="text-decoration:none;">
+      <a href="./index.html" class="sidebar-nav-btn">
         <span class="snav-icon" aria-hidden="true">🏠</span>
         <span class="snav-text">
           <strong>Beranda</strong>
-          <small>Halaman utama aspirasi kantin</small>
+          <small>Halaman utama KANSPIRA</small>
         </span>
       </a>
-      <a href="./aspirasi.html" class="sidebar-nav-btn" style="text-decoration:none;">
+      <a href="./aspirasi.html" class="sidebar-nav-btn">
         <span class="snav-icon" aria-hidden="true">💬</span>
         <span class="snav-text">
           <strong>Ruang Aspirasi Siswa</strong>
           <small>Isi survei &amp; saran kantin</small>
         </span>
       </a>
-      <a href="./index.html#guru" class="sidebar-nav-btn" style="text-decoration:none;">
-        <span class="snav-icon" aria-hidden="true">📊</span>
+      <a href="./index.html#guru" class="sidebar-nav-btn">
+        <span class="snav-icon" aria-hidden="true">🔒</span>
         <span class="snav-text">
           <strong>Dashboard Guru</strong>
           <small>Analitik &amp; tindak lanjut (PIN)</small>
         </span>
       </a>
-      <a href="./faq.html" class="sidebar-nav-btn" style="text-decoration:none;">
+      <a href="./faq.html" class="sidebar-nav-btn">
         <span class="snav-icon" aria-hidden="true">❓</span>
         <span class="snav-text">
           <strong>FAQ</strong>
           <small>Pertanyaan yang sering diajukan</small>
         </span>
       </a>
-      <a href="./about.html" class="sidebar-nav-btn active" style="text-decoration:none;">
+      <a href="./about.html" class="sidebar-nav-btn active">
         <span class="snav-icon" aria-hidden="true">ℹ️</span>
         <span class="snav-text">
-          <strong>About</strong>
+          <strong>Tentang</strong>
           <small>Tentang aplikasi &amp; versi</small>
         </span>
       </a>
@@ -115,7 +126,7 @@
 
         <div class="subpage-body">
           <div class="about-app-head">
-            <img src="./icons/icon.svg" alt="Logo Kantin SMKN 20" class="brand-logo" width="52" height="52">
+            <img src="./icons/icon.svg" alt="Logo KANSPIRA" class="brand-logo" width="52" height="52">
             <div>
               <h1 class="subpage-title" style="margin-bottom:4px;">KANSPIRA</h1>
               <span class="about-version-badge">Versi 1.0.0 • PWA / Siap .APK</span>
