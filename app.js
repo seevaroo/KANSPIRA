@@ -4,7 +4,7 @@
   // ==================== CONSTANTS ====================
   const APP_VERSION = '1.1.0';
   // Ubah MAINTENANCE_MODE ke true jika aplikasi sedang dalam pemeliharaan:
-  const MAINTENANCE_MODE = true;
+  const MAINTENANCE_MODE = false;
   // Tempel URL Web App Google Apps Script (/exec) di bawah ini agar data tersinkronisasi lintas perangkat:
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzwkOLv8_7K8I9dhLp4GS8KL2jEaaO_UJY8LLEmGMNABSeCQOfcOhfLZvE7GSVRAO1NXg/exec';
   const GAS_URL_STORAGE_KEY = 'smkn20_kantin_gas_url';
@@ -1653,17 +1653,51 @@
   }
 
   // ==================== OFFLINE & MAINTENANCE ====================
+  function ensureOfflineOverlay() {
+    let overlay = document.getElementById('offlineOverlay');
+    if (overlay) return overlay;
+
+    overlay = document.createElement('div');
+    overlay.id = 'offlineOverlay';
+    overlay.className = 'status-screen-overlay hidden';
+    overlay.setAttribute('role', 'alertdialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'offlineTitle');
+    overlay.innerHTML = `
+      <div class="status-card">
+        <div class="window-bar" aria-hidden="true">
+          <div class="window-dots">
+            <span class="w-dot w-pink"></span>
+            <span class="w-dot w-yellow"></span>
+            <span class="w-dot w-mint"></span>
+          </div>
+          <span class="window-title">OFFLINE.EXE</span>
+        </div>
+        <div class="status-card-body">
+          <div class="status-icon-box status-icon-red" aria-hidden="true">📡</div>
+          <span class="step-tag">Koneksi Terputus</span>
+          <h2 id="offlineTitle">Tidak Ada Koneksi Internet</h2>
+          <p>Periksa Wi-Fi atau paket data seluler kamu agar bisa mengirim aspirasi dan menyinkronkan data dengan server KANSPIRA.</p>
+          <div class="status-actions">
+            <button type="button" id="retryOnlineBtn" class="btn-primary" style="margin-left:0;width:100%;">
+              🔄 Coba Lagi
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    return overlay;
+  }
+
   function initOfflineMonitor() {
-    const overlay = document.getElementById('offlineOverlay');
+    if (window.location.pathname.endsWith('offline.html')) return;
+    const overlay = ensureOfflineOverlay();
     const retryBtn = document.getElementById('retryOnlineBtn');
 
     const updateOnlineState = () => {
       const offline = !navigator.onLine;
-      if (overlay) {
-        overlay.classList.toggle('hidden', !offline);
-      } else if (offline) {
-        showToast('Tidak ada koneksi internet. Periksa jaringan kamu.', 'error');
-      }
+      overlay.classList.toggle('hidden', !offline);
     };
 
     window.addEventListener('online', () => {
