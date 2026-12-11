@@ -2,10 +2,11 @@
   'use strict';
 
   // ==================== CONSTANTS ====================
+  const APP_VERSION = '1.1.0';
   // Ubah MAINTENANCE_MODE ke true jika aplikasi sedang dalam pemeliharaan:
   const MAINTENANCE_MODE = false;
   // Tempel URL Web App Google Apps Script (/exec) di bawah ini agar data tersinkronisasi lintas perangkat:
-  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxLcrgme7XtVMNAhelzT-hM6e6paWWK9eTZa3WZaOZEU4WoUzQxH7siS4R_KNWbkTgujQ/exec';
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzwkOLv8_7K8I9dhLp4GS8KL2jEaaO_UJY8LLEmGMNABSeCQOfcOhfLZvE7GSVRAO1NXg/exec';
   const GAS_URL_STORAGE_KEY = 'smkn20_kantin_gas_url';
   const STORAGE_KEY = 'smkn20_kantin_aspirations_v1';
   const COOLDOWN_KEY = 'smkn20_kantin_cooldown_until';
@@ -1609,6 +1610,11 @@
     }
 
     initOfflineMonitor();
+
+    const verBadge = document.getElementById('aboutVersionBadge');
+    const verBuild = document.getElementById('aboutBuildVersion');
+    if (verBadge) verBadge.textContent = `Versi ${APP_VERSION} • PWA / Siap .APK`;
+    if (verBuild) verBuild.textContent = `v${APP_VERSION} (Neo-Brutalism Edition)`;
 
     if (document.getElementById('wizardCard')) {
       renderRatingCards();
