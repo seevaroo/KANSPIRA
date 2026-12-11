@@ -64,7 +64,7 @@
     { id: 'Makanan Sehat', emoji: '🥗' }
   ];
 
-  const MAJORS = ['AKL', 'MP', 'BD / BR', 'LPS', 'ML', 'RPL'];
+  const MAJORS = ['AKL', 'MP', 'BD', 'BR', 'LPS', 'ML', 'RPL'];
 
   const COMPLAINTS_LIST = [
     'Panas / Gerah',
@@ -353,10 +353,12 @@
     document.getElementById('line2to3').classList.toggle('active', currentStep >= 3);
     document.getElementById('progressFill').style.width = `${(currentStep / 3) * 100}%`;
 
+    const homeBtn = document.getElementById('backHomeStepBtn');
     const prevBtn = document.getElementById('prevStepBtn');
     const nextBtn = document.getElementById('nextStepBtn');
     const submitBtn = document.getElementById('submitAspirationBtn');
 
+    if (homeBtn) homeBtn.classList.toggle('hidden', currentStep !== 1);
     prevBtn.classList.toggle('hidden', currentStep === 1);
     nextBtn.classList.toggle('hidden', currentStep === 3);
     submitBtn.classList.toggle('hidden', currentStep !== 3);
@@ -1355,12 +1357,21 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
+    // Klik logo KANSPIRA me-refresh halaman saat ini tanpa kembali ke Beranda
+    document.querySelectorAll('.brand-link').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.location.reload();
+      });
+    });
+
     if (hasWizard) {
-      // Step 1: Major chips
+      // Step 1: Major chips (klik ulang untuk batal)
       document.getElementById('majorChips').addEventListener('click', (e) => {
         const btn = e.target.closest('.pill-chip');
         if (!btn) return;
-        wizardData.major = btn.dataset.major;
+        const val = btn.dataset.major;
+        wizardData.major = wizardData.major === val ? '' : val;
         syncStep1Selections();
         saveDraft();
       });
@@ -1380,22 +1391,23 @@
         saveDraft();
       });
 
-      // Step 2: Emoji Ratings
+      // Step 2: Emoji Ratings (klik ulang untuk batal)
       document.getElementById('ratingCardsContainer').addEventListener('click', (e) => {
         const btn = e.target.closest('.emoji-btn');
         if (!btn) return;
         const ind = btn.dataset.indicator;
         const val = Number(btn.dataset.value);
-        wizardData.ratings[ind] = val;
+        wizardData.ratings[ind] = wizardData.ratings[ind] === val ? 0 : val;
         renderRatingCards();
         saveDraft();
       });
 
-      // Step 3: Time chips
+      // Step 3: Time chips (klik ulang untuk batal)
       document.getElementById('timeChips').addEventListener('click', (e) => {
         const btn = e.target.closest('.time-chip');
         if (!btn) return;
-        wizardData.time = btn.dataset.time;
+        const val = btn.dataset.time;
+        wizardData.time = wizardData.time === val ? '' : val;
         syncStep3Selections();
         saveDraft();
       });

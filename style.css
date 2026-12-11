@@ -1103,9 +1103,10 @@ select {
 
 .block-label {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px 8px;
   font-weight: 800;
   font-size: 0.9rem;
   margin-bottom: 10px;
@@ -1118,8 +1119,10 @@ select {
   color: var(--ink);
   background: var(--pink-soft);
   border: 1.5px solid var(--ink);
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .opt-pill {
@@ -1128,8 +1131,10 @@ select {
   color: var(--ink);
   background: var(--surface-soft);
   border: 1.5px solid var(--ink);
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* ==================== MAJOR CHIPS ==================== */
@@ -1166,8 +1171,6 @@ select {
 
 .pill-chip.selected {
   background: var(--yellow);
-  transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 var(--ink);
 }
 
 .chip-code {
@@ -1336,6 +1339,7 @@ select {
   background: var(--surface);
   color: var(--ink);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .rating-sentiment.s-1 { background: var(--danger-soft); }
@@ -1346,8 +1350,8 @@ select {
 
 .emoji-row {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .emoji-btn {
@@ -1356,52 +1360,43 @@ select {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 10px 4px;
+  width: 100%;
+  min-width: 0;
+  height: 68px;
+  padding: 8px 2px;
   border-radius: var(--radius-sm);
   border: 2px solid var(--ink);
   background: var(--surface);
   box-shadow: 2px 2px 0 var(--ink);
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+  transition: background 0.12s ease;
 }
 
 .emoji-btn:hover {
   background: #fef9c3;
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 var(--ink);
-}
-
-.emoji-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0 0 0 var(--ink);
 }
 
 .emoji-face {
-  font-size: 1.55rem;
+  font-size: 1.5rem;
   line-height: 1;
 }
 
 .emoji-btn.selected {
   background: var(--yellow);
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--ink);
-}
-
-.emoji-btn.selected .emoji-face {
-  transform: scale(1.15);
 }
 
 .emoji-lbl {
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   font-weight: 800;
   color: var(--ink);
+  white-space: nowrap;
 }
 
 /* ==================== STEP 3: TIME, COMPLAINTS & INPUTS ==================== */
 .time-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .time-chip {
@@ -1409,13 +1404,14 @@ select {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 12px 8px;
+  min-width: 0;
+  padding: 12px 6px;
   border-radius: var(--radius-md);
   border: var(--border);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: background 0.12s ease;
 }
 
 .time-chip:hover {
@@ -1424,8 +1420,6 @@ select {
 
 .time-chip.selected {
   background: var(--yellow);
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
 }
 
 .time-emoji {
