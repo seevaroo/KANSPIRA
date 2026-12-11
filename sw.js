@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kantin-smkn20-v33';
+const CACHE_NAME = 'kantin-smkn20-v34';
 const APP_SHELL = [
   './',
   './index.html',
@@ -61,8 +61,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin assets: cache-first, then network & update cache
+  // Same-origin assets: network-first for app.js (so MAINTENANCE_MODE/version updates apply immediately), cache-first for others
   if (url.origin === self.location.origin) {
+    if (url.pathname.endsWith('/app.js')) {
+      event.respondWith(
+        fetch(request)
+          .then((response) => {
+            if (response && response.status === 200) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+          .catch(() => caches.match(request))
+      );
+      return;
+    }
+
     event.respondWith(
       caches.match(request).then((cached) => {
         const networkFetch = fetch(request)
