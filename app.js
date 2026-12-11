@@ -4,7 +4,7 @@
   // ==================== CONSTANTS ====================
   const APP_VERSION = '1.1.0';
   // Ubah MAINTENANCE_MODE ke true jika aplikasi sedang dalam pemeliharaan:
-  const MAINTENANCE_MODE = true;
+  const MAINTENANCE_MODE = false;
   // Tempel URL Web App Google Apps Script (/exec) di bawah ini agar data tersinkronisasi lintas perangkat:
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzwkOLv8_7K8I9dhLp4GS8KL2jEaaO_UJY8LLEmGMNABSeCQOfcOhfLZvE7GSVRAO1NXg/exec';
   const GAS_URL_STORAGE_KEY = 'smkn20_kantin_gas_url';
