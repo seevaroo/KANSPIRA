@@ -60,6 +60,10 @@
 }
 
 @media (min-width: 768px) {
+  .mobile-only-btn {
+    display: none !important;
+  }
+
   .valor-cards-row {
     grid-template-columns: repeat(4, 1fr);
   }
