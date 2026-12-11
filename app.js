@@ -2,8 +2,10 @@
   'use strict';
 
   // ==================== CONSTANTS ====================
+  // Ubah MAINTENANCE_MODE ke true jika aplikasi sedang dalam pemeliharaan:
+  const MAINTENANCE_MODE = false;
   // Tempel URL Web App Google Apps Script (/exec) di bawah ini agar data tersinkronisasi lintas perangkat:
-  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxpeUFGLfIM8JyxOrU_EyY_RUWiuAAdM6o5evenG5BSiYRJ3R7Nm60s9pGQwKc8IC9jYw/exec';
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxLcrgme7XtVMNAhelzT-hM6e6paWWK9eTZa3WZaOZEU4WoUzQxH7siS4R_KNWbkTgujQ/exec';
   const GAS_URL_STORAGE_KEY = 'smkn20_kantin_gas_url';
   const STORAGE_KEY = 'smkn20_kantin_aspirations_v1';
   const COOLDOWN_KEY = 'smkn20_kantin_cooldown_until';
@@ -1385,6 +1387,23 @@
     }
 
     if (hasDashboard) {
+      // Mobile Dashboard Section Tabs (< 768px)
+      document.getElementById('dashMobileTabs')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-dash-tab-btn]');
+        if (!btn) return;
+        const targetTab = btn.dataset.dashTabBtn;
+
+        document.querySelectorAll('[data-dash-tab-btn]').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+
+        document.querySelectorAll('[data-dash-tab]').forEach((panel) => {
+          panel.classList.toggle('mobile-tab-active', panel.dataset.dashTab === targetTab);
+        });
+      });
+
       // Teacher PIN Keypad
       document.querySelector('.keypad').addEventListener('click', (e) => {
         const keyBtn = e.target.closest('.key-btn');
@@ -1535,6 +1554,42 @@
     }
   }
 
+  // ==================== OFFLINE & MAINTENANCE ====================
+  function initOfflineMonitor() {
+    const overlay = document.getElementById('offlineOverlay');
+    const retryBtn = document.getElementById('retryOnlineBtn');
+
+    const updateOnlineState = () => {
+      const offline = !navigator.onLine;
+      if (overlay) {
+        overlay.classList.toggle('hidden', !offline);
+      } else if (offline) {
+        showToast('Tidak ada koneksi internet. Periksa jaringan kamu.', 'error');
+      }
+    };
+
+    window.addEventListener('online', () => {
+      updateOnlineState();
+      showToast('Kembali online! ✓', 'success');
+      if (isTeacherUnlocked() && document.getElementById('teacherView')) {
+        syncFetchAspirations(false);
+      }
+    });
+
+    window.addEventListener('offline', updateOnlineState);
+
+    retryBtn?.addEventListener('click', () => {
+      if (navigator.onLine) {
+        updateOnlineState();
+        showToast('Koneksi internet terhubung ✓', 'success');
+      } else {
+        showToast('Masih belum ada koneksi internet.', 'error');
+      }
+    });
+
+    updateOnlineState();
+  }
+
   // ==================== SERVICE WORKER ====================
   function registerServiceWorker() {
     if ('serviceWorker' in navigator) {
@@ -1548,6 +1603,13 @@
 
   // ==================== INIT ====================
   function init() {
+    if (MAINTENANCE_MODE && !window.location.pathname.endsWith('maintenance.html')) {
+      window.location.replace('./maintenance.html');
+      return;
+    }
+
+    initOfflineMonitor();
+
     if (document.getElementById('wizardCard')) {
       renderRatingCards();
       updateWizardUI();

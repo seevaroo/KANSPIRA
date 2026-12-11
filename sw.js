@@ -1,10 +1,12 @@
-const CACHE_NAME = 'kantin-smkn20-v20';
+const CACHE_NAME = 'kantin-smkn20-v24';
 const APP_SHELL = [
   './',
   './index.html',
   './aspirasi.html',
   './faq.html',
   './about.html',
+  './offline.html',
+  './maintenance.html',
   './style.css',
   './app.js',
   './manifest.json',
@@ -39,7 +41,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Navigation requests: network-first with index.html fallback
+  // Navigation requests: network-first, then cached page, then offline.html
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -48,7 +50,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           return response;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match(request).then((cached) => cached || caches.match('./offline.html')))
     );
     return;
   }

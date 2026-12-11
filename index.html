@@ -19,6 +19,31 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+  <!-- Live Offline Screen Overlay -->
+  <div id="offlineOverlay" class="status-screen-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="offlineTitle">
+    <div class="status-card">
+      <div class="window-bar" aria-hidden="true">
+        <div class="window-dots">
+          <span class="w-dot w-pink"></span>
+          <span class="w-dot w-yellow"></span>
+          <span class="w-dot w-mint"></span>
+        </div>
+        <span class="window-title">OFFLINE.EXE</span>
+      </div>
+      <div class="status-card-body">
+        <div class="status-icon-box status-icon-red" aria-hidden="true">📡</div>
+        <span class="step-tag">Koneksi Terputus</span>
+        <h2 id="offlineTitle">Tidak Ada Koneksi Internet</h2>
+        <p>Periksa Wi-Fi atau paket data seluler kamu agar bisa mengirim aspirasi dan menyinkronkan data dengan server KANSPIRA.</p>
+        <div class="status-actions">
+          <button type="button" id="retryOnlineBtn" class="btn-primary" style="margin-left:0;width:100%;">
+            🔄 Coba Lagi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Top App Header -->
   <header class="app-header">
     <div class="header-inner">
@@ -357,15 +382,23 @@
           </div>
         </div>
 
+        <!-- Mobile Dashboard Section Tabs (< 768px) -->
+        <div id="dashMobileTabs" class="dash-mobile-tabs" role="tablist" aria-label="Bagian Dashboard">
+          <button type="button" class="dash-tab-btn active" data-dash-tab-btn="summary" aria-selected="true">📊 Ringkasan</button>
+          <button type="button" class="dash-tab-btn" data-dash-tab-btn="feed" aria-selected="false">💬 Aspirasi</button>
+          <button type="button" class="dash-tab-btn" data-dash-tab-btn="recs" aria-selected="false">💡 Saran</button>
+          <button type="button" class="dash-tab-btn" data-dash-tab-btn="taste" aria-selected="false">🍽️ Selera</button>
+        </div>
+
         <!-- KPI Summary Grid -->
-        <div id="kpiGrid" class="kpi-grid">
+        <div id="kpiGrid" class="kpi-grid mobile-tab-active" data-dash-tab="summary">
           <!-- Rendered by app.js -->
         </div>
 
         <!-- Monthly Satisfaction Index Bar Chart (1 Tahun) -->
-        <article id="monthlyTrendPanel" class="panel-card monthly-trend-panel">
+        <article id="monthlyTrendPanel" class="panel-card monthly-trend-panel mobile-tab-active" data-dash-tab="summary">
           <div class="panel-head">
-            <h3>📊 Grafik Indeks Kepuasan Bulanan (<span id="chartYearLabel">2026</span>)</h3>
+            <h3>📊 Diagram Batang Indeks Kepuasan (<span id="chartYearLabel">2026</span>)</h3>
             <span class="panel-tag">Skala 0.00 – 5.00</span>
           </div>
           <div id="monthlyBarChart" class="monthly-bar-chart">
@@ -377,7 +410,7 @@
         <div class="analytics-grid">
           <!-- Left Column: Indicator Scores & Auto Recommendations -->
           <div class="analytics-col">
-            <article class="panel-card">
+            <article class="panel-card mobile-tab-active" data-dash-tab="summary">
               <div class="panel-head">
                 <h3>📈 Skor 4 Indikator Utama</h3>
                 <span class="panel-tag">Skala 1–5</span>
@@ -387,7 +420,7 @@
               </div>
             </article>
 
-            <article class="panel-card">
+            <article class="panel-card" data-dash-tab="recs">
               <div class="panel-head">
                 <h3>💡 Rekomendasi Evaluasi Otomatis</h3>
                 <span class="panel-tag">Berbasis Masalah Nyata</span>
@@ -400,7 +433,7 @@
 
           <!-- Right Column: Taste Map, Top Menu Requests, Peak Hours & Majors -->
           <div class="analytics-col">
-            <article class="panel-card">
+            <article class="panel-card" data-dash-tab="taste">
               <div class="panel-head">
                 <h3>🍽️ Peta Selera Makanan Siswa</h3>
                 <span class="panel-tag">Kategori Favorit</span>
@@ -410,7 +443,7 @@
               </div>
             </article>
 
-            <article class="panel-card">
+            <article class="panel-card" data-dash-tab="taste">
               <div class="panel-head">
                 <h3>🔥 Menu Permintaan Terbanyak</h3>
                 <span class="panel-tag">Usulan Siswa</span>
@@ -420,7 +453,7 @@
               </div>
             </article>
 
-            <article class="panel-card">
+            <article class="panel-card" data-dash-tab="taste">
               <div class="panel-head">
                 <h3>⏰ Kepadatan Waktu &amp; Partisipasi Jurusan</h3>
                 <span class="panel-tag">Peak Hour</span>
@@ -433,7 +466,7 @@
         </div>
 
         <!-- Feed Tindak Lanjut Aspirasi -->
-        <section class="feed-section" aria-labelledby="feedTitle">
+        <section class="feed-section" data-dash-tab="feed" aria-labelledby="feedTitle">
           <div class="feed-header">
             <div>
               <h2 id="feedTitle">💬 Feed Tindak Lanjut Aspirasi</h2>

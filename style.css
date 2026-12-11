@@ -2031,32 +2031,29 @@ select {
 .monthly-bar-chart {
   display: grid;
   grid-template-columns: repeat(12, minmax(42px, 1fr));
-  gap: 8px;
+  gap: 0;
   align-items: end;
-  min-width: 560px;
-  padding-top: 8px;
+  min-width: 540px;
+  padding: 10px 4px 4px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(17, 17, 17, 0.06) 0,
+    rgba(17, 17, 17, 0.06) 1px,
+    transparent 1px,
+    transparent 26px
+  );
+  background-position: 0 28px;
 }
 
 .mbar-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 0;
   background: transparent;
-  border: 2px solid transparent;
-  border-radius: var(--radius-sm);
-  padding: 6px 3px;
+  border: none;
+  padding: 0;
   cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease;
-}
-
-.mbar-col:hover {
-  background: var(--surface-soft);
-}
-
-.mbar-col.active-month {
-  background: #fef9c3;
-  border-color: var(--ink);
 }
 
 .mbar-val {
@@ -2064,25 +2061,27 @@ select {
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--ink);
-  min-height: 16px;
+  min-height: 18px;
+  margin-bottom: 4px;
 }
 
 .mbar-track {
   width: 100%;
-  max-width: 34px;
   height: 130px;
-  background: var(--surface-soft);
-  border: 2px solid var(--ink);
-  border-radius: 8px;
+  padding: 0 7px;
+  border-bottom: 2.5px solid var(--ink);
   display: flex;
   align-items: flex-end;
-  overflow: hidden;
+  justify-content: center;
 }
 
 .mbar-fill {
   width: 100%;
-  border-top: 2px solid var(--ink);
-  transition: height 0.4s ease;
+  max-width: 30px;
+  border: 2px solid var(--ink);
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.35s ease;
 }
 
 .mbar-fill.fill-green { background: var(--mint); }
@@ -2090,14 +2089,29 @@ select {
 .mbar-fill.fill-red { background: #f87171; }
 .mbar-fill.fill-empty {
   height: 0 !important;
-  border-top: none;
+  border: none;
 }
 
 .mbar-lbl {
   font-family: var(--font-display);
   font-size: 0.74rem;
   font-weight: 700;
+  color: var(--text-secondary);
+  margin-top: 7px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1.5px solid transparent;
+}
+
+.mbar-col:hover .mbar-lbl {
   color: var(--ink);
+  background: var(--surface-soft);
+}
+
+.mbar-col.active-month .mbar-lbl {
+  color: var(--ink);
+  background: var(--yellow);
+  border-color: var(--ink);
 }
 
 @media (min-width: 768px) {
@@ -2113,6 +2127,70 @@ select {
 
   .period-controls .modern-select {
     flex: 0 0 auto;
+  }
+}
+
+/* ==================== MOBILE DASHBOARD TABS ==================== */
+.dash-mobile-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 14px;
+  position: sticky;
+  top: 8px;
+  z-index: 25;
+  background: rgba(255, 253, 245, 0.94);
+  padding: 4px 0;
+}
+
+.dash-tab-btn {
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+  padding: 9px 4px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: background 0.12s ease, transform 0.1s ease;
+  white-space: nowrap;
+}
+
+.dash-tab-btn.active {
+  background: var(--yellow);
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+@media (max-width: 767px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .kpi-card {
+    padding: 12px 12px;
+  }
+
+  .kpi-value {
+    font-size: 1.25rem;
+  }
+
+  .kpi-pill {
+    display: none;
+  }
+
+  [data-dash-tab]:not(.mobile-tab-active) {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .dash-mobile-tabs {
+    display: none;
   }
 }
 
@@ -2875,6 +2953,82 @@ select {
   font-weight: 800;
   color: var(--ink);
   text-align: right;
+}
+
+/* ==================== STATUS SCREENS (OFFLINE / MAINTENANCE) ==================== */
+.status-screen-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.status-screen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  background: rgba(255, 253, 245, 0.96);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.status-card {
+  width: 100%;
+  max-width: 430px;
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  text-align: center;
+  animation: popIn 0.2s ease;
+}
+
+.status-card-body {
+  padding: 26px 22px;
+}
+
+.status-icon-box {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  border-radius: var(--radius-md);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+}
+
+.status-icon-red { background: var(--danger-soft); }
+.status-icon-yellow { background: var(--yellow); }
+
+.status-card-body h1,
+.status-card-body h2 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+
+.status-card-body p {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: 20px;
+}
+
+.status-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 /* ==================== TOAST ==================== */
