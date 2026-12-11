@@ -1,0 +1,211 @@
+/* ==================== RESPONSIVE BREAKPOINTS ==================== */
+@media (max-width: 480px) {
+  .brand-sub {
+    display: none;
+  }
+
+  .hdr-btn {
+    padding: 7px 11px;
+    font-size: 0.76rem;
+  }
+
+  .hero-cta-row {
+    width: 100%;
+  }
+
+  .hero-cta-row .btn-hero-yellow {
+    flex: 1;
+  }
+
+  .hero-microcopy {
+    font-size: 0.76rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .hero-cta-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .dot-label {
+    display: inline;
+  }
+
+  .major-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dash-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .feed-controls {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .toast-container {
+    left: auto;
+    align-items: flex-end;
+  }
+}
+
+@media (min-width: 768px) {
+  .valor-cards-row {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* Desktop: top nav replaces sidebar & hamburger */
+  .desktop-nav {
+    display: flex;
+  }
+
+  .hamburger-btn,
+  .app-sidebar,
+  .sidebar-overlay {
+    display: none !important;
+  }
+
+  .header-inner {
+    padding: 12px 24px;
+  }
+
+  .hdr-btn {
+    padding: 9px 18px;
+    font-size: 0.86rem;
+  }
+}
+
+@media (min-width: 769px) {
+  .nb-tri {
+    width: 44px;
+    height: 44px;
+    top: 20px;
+    left: 24px;
+    right: auto;
+  }
+
+  .nb-circle {
+    width: 58px;
+    height: 58px;
+    top: 18px;
+    right: 28px;
+    bottom: auto;
+    left: auto;
+  }
+
+  .nb-zigzag {
+    width: 76px;
+    top: 34px;
+    left: 44%;
+    right: auto;
+  }
+
+  .nb-pill {
+    width: 64px;
+    height: 24px;
+    bottom: 28px;
+    right: 24px;
+  }
+
+  .nb-cross {
+    font-size: 1.8rem;
+    bottom: 26px;
+    left: 46%;
+    top: auto;
+    right: auto;
+  }
+
+  .nb-arch-left {
+    width: 84px;
+    height: 84px;
+    bottom: -36px;
+    left: 16px;
+  }
+
+  .nb-diamond {
+    width: 36px;
+    height: 36px;
+    top: 24px;
+    right: 28px;
+  }
+
+  .hero-illustration {
+    max-width: 380px;
+    padding: 14px;
+  }
+
+  .hero-illu-svg {
+    max-height: none;
+  }
+
+  .valor-hero-inner {
+    padding: 22px 24px 36px;
+  }
+
+  .valor-hero-grid {
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 36px;
+    align-items: start;
+    margin-bottom: 0;
+  }
+
+  .valor-hero-left {
+    padding-top: 8px;
+  }
+
+  .steps-inner {
+    padding: 40px 24px 12px;
+  }
+
+  .valor-bottom-cta h2,
+.valor-bottom-cta .hero-cta-row {
+  position: relative;
+  z-index: 2;
+}
+
+.valor-bottom-cta h2 {
+    font-size: 1.85rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2.35rem, 3.4vw, 2.95rem);
+    line-height: 1.1;
+  }
+
+  .valor-cards-row {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  .wizard-step {
+    padding: 28px 30px;
+  }
+
+  .wizard-footer {
+    padding: 18px 30px;
+  }
+
+  .feed-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .kpi-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .analytics-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
