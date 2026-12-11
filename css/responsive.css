@@ -52,11 +52,6 @@
     align-items: center;
     justify-content: space-between;
   }
-
-  .toast-container {
-    left: auto;
-    align-items: flex-end;
-  }
 }
 
 @media (min-width: 768px) {

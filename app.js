@@ -140,7 +140,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(aspirations));
     } catch {
-      showToast('Gagal menyimpan ke penyimpanan lokal.', 'error');
+      showToast('Gagal menyimpan lokal', 'error');
     }
   }
 
@@ -234,13 +234,15 @@
 
   function showToast(message, type = 'default') {
     const container = document.getElementById('toastContainer');
+    if (!container) return;
+    container.innerHTML = '';
     const toast = document.createElement('div');
     toast.className = `toast ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : ''}`;
     toast.textContent = message;
     container.appendChild(toast);
     setTimeout(() => {
       toast.remove();
-    }, 3200);
+    }, 3000);
   }
 
   // ==================== NAVIGATION & SIDEBAR ====================
@@ -367,24 +369,24 @@
   function validateStep(step) {
     if (step === 1) {
       if (!wizardData.major) {
-        showToast('Pilih kompetensi keahlian (jurusan) dulu ya!', 'error');
+        showToast('Pilih jurusan dulu!', 'error');
         return false;
       }
       if (wizardData.categories.length === 0) {
-        showToast('Pilih minimal 1 kategori makanan/minuman favoritmu.', 'error');
+        showToast('Pilih min. 1 kategori favorit!', 'error');
         return false;
       }
     }
     if (step === 2) {
       const missing = INDICATORS.find((ind) => !wizardData.ratings[ind.id]);
       if (missing) {
-        showToast(`Beri ekspresi penilaian untuk "${missing.label}".`, 'error');
+        showToast(`Nilai "${missing.label}" dulu!`, 'error');
         return false;
       }
     }
     if (step === 3) {
       if (!wizardData.time) {
-        showToast('Pilih waktu kejadian saat kamu ke kantin.', 'error');
+        showToast('Pilih waktu kejadian dulu!', 'error');
         return false;
       }
     }
@@ -510,12 +512,12 @@
         aspirations = json.data;
         saveAspirations();
         renderDashboard();
-        if (showNotice) showToast('Data berhasil disinkronkan dari Google Sheets ✓', 'success');
+        if (showNotice) showToast('Data tersinkronkan ✓', 'success');
         return true;
       }
       throw new Error(json?.error || 'Respons tidak valid');
     } catch {
-      if (showNotice) showToast('Gagal mengambil data dari Google Sheets. Menampilkan cache lokal.', 'error');
+      if (showNotice) showToast('Gagal sinkron, pakai cache lokal', 'error');
       return false;
     }
   }
@@ -555,7 +557,7 @@
   async function handleFormSubmit(event) {
     event.preventDefault();
     if (getRemainingCooldown() > 0) {
-      showToast(`Tunggu ${getRemainingCooldown()} detik lagi sebelum mengirim ulang.`, 'error');
+      showToast(`Tunggu ${getRemainingCooldown()} detik lagi!`, 'error');
       return;
     }
     if (!validateStep(3)) return;
@@ -589,7 +591,7 @@
 
     const cloudRes = await syncPostToCloud({ action: 'create', entry: newEntry });
     if (!cloudRes.skipped && !cloudRes.ok) {
-      showToast('Koneksi database bermasalah, tersimpan di perangkat ini.', 'error');
+      showToast('Tersimpan lokal, server sibuk', 'error');
     }
 
     aspirations.unshift(newEntry);
@@ -616,7 +618,7 @@
 
     document.getElementById('wizardCard').classList.add('hidden');
     document.getElementById('studentSuccess').classList.remove('hidden');
-    showToast('Aspirasi berhasil dikirim! Terima kasih 🙌', 'success');
+    showToast('Aspirasi terkirim! ✓', 'success');
   }
 
   // ==================== TEACHER PIN AUTH ====================
@@ -669,7 +671,7 @@
     if (pinBuffer.length === 4) {
       if (pinBuffer === TEACHER_PIN) {
         sessionStorage.setItem(PIN_SESSION_KEY, '1');
-        showToast('Akses guru terbuka!', 'success');
+        showToast('Akses guru terbuka ✓', 'success');
         checkTeacherAuth();
       } else {
         errorEl.textContent = 'PIN salah. Coba lagi (Default: 2020).';
@@ -1230,7 +1232,7 @@
   function exportCsv() {
     const exportData = getPeriodFilteredAspirations();
     if (exportData.length === 0) {
-      showToast(`Belum ada data pada periode ${getPeriodLabel()} untuk diekspor.`, 'error');
+      showToast('Tidak ada data untuk diekspor', 'error');
       return;
     }
 
@@ -1330,7 +1332,7 @@
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    showToast('Laporan CSV rapi berhasil diunduh!', 'success');
+    showToast('Laporan CSV diunduh ✓', 'success');
   }
 
   // ==================== EVENT BINDINGS ====================
@@ -1513,13 +1515,13 @@
       document.getElementById('lockDashBtn').addEventListener('click', () => {
         sessionStorage.removeItem(PIN_SESSION_KEY);
         checkTeacherAuth();
-        showToast('Dashboard dikunci kembali.');
+        showToast('Dashboard dikunci 🔒');
       });
 
       document.getElementById('refreshDashBtn')?.addEventListener('click', () => {
         if (!getGasUrl()) {
           renderDashboard();
-          showToast('Mode lokal: tempel URL Google Apps Script di app.js untuk sinkronisasi online.');
+          showToast('Mode lokal: belum ada URL database');
           return;
         }
         syncFetchAspirations(true);
@@ -1537,7 +1539,7 @@
           saveAspirations();
           renderDashboard();
           await syncPostToCloud({ action: 'clearAll' });
-          showToast('Semua data aspirasi telah dikosongkan.');
+          showToast('Semua data dikosongkan');
         }
       });
 
@@ -1599,7 +1601,7 @@
         saveAspirations();
         renderDashboard();
         showToast(
-          target.evaluated ? 'Terverifikasi sudah dievaluasi ✓' : 'Dikembalikan ke belum dievaluasi',
+          target.evaluated ? 'Terverifikasi ✓' : 'Verifikasi dibatalkan',
           target.evaluated ? 'success' : 'default'
         );
         const cloudRes = await syncPostToCloud({
@@ -1609,7 +1611,7 @@
           evaluatedAt: target.evaluatedAt
         });
         if (!cloudRes.skipped && !cloudRes.ok) {
-          showToast('Gagal sinkron status verifikasi ke Google Sheets.', 'error');
+          showToast('Gagal sinkron verifikasi', 'error');
         }
       });
     }
@@ -1644,7 +1646,7 @@
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
         if (choice.outcome === 'accepted') {
-          showToast('Aplikasi sedang diinstal! 🎉', 'success');
+          showToast('Aplikasi diinstal! 🎉', 'success');
         }
         deferredInstallPrompt = null;
         installBtn.classList.add('hidden');
@@ -1718,11 +1720,11 @@
       if (retryBtn.disabled) return;
       if (navigator.onLine) {
         updateOnlineState();
-        showToast('Koneksi internet terhubung ✓', 'success');
+        showToast('Kembali online ✓', 'success');
         return;
       }
 
-      showToast('Masih belum ada koneksi internet.', 'error');
+      showToast('Belum ada koneksi internet', 'error');
       let sec = 3;
       retryBtn.disabled = true;
       retryBtn.textContent = `Tunggu ${sec} detik...`;
@@ -1776,7 +1778,7 @@
       updateWizardUI();
       refreshCooldownUI();
       if (hasDraft) {
-        showToast('Draf isian sebelumnya dipulihkan ✓', 'success');
+        showToast('Draf dipulihkan ✓', 'success');
       }
     }
     bindEvents();
