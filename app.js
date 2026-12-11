@@ -2,11 +2,20 @@
   'use strict';
 
   // ==================== CONSTANTS ====================
+  // Tempel URL Web App Google Apps Script (/exec) di bawah ini agar data tersinkronisasi lintas perangkat:
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxpeUFGLfIM8JyxOrU_EyY_RUWiuAAdM6o5evenG5BSiYRJ3R7Nm60s9pGQwKc8IC9jYw/exec';
+  const GAS_URL_STORAGE_KEY = 'smkn20_kantin_gas_url';
   const STORAGE_KEY = 'smkn20_kantin_aspirations_v1';
   const COOLDOWN_KEY = 'smkn20_kantin_cooldown_until';
   const PIN_SESSION_KEY = 'smkn20_kantin_teacher_unlocked';
   const TEACHER_PIN = '2020';
   const COOLDOWN_SECONDS = 30;
+  const ARCHIVE_MS = 30 * 24 * 60 * 60 * 1000;
+  const MONTH_NAMES = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
+  const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
   const INDICATORS = [
     {
@@ -65,94 +74,6 @@
     'Request menu baru'
   ];
 
-  // Seed data realistis agar dashboard langsung informatif saat pertama kali dibuka
-  const SEED_ASPIRATIONS = [
-    {
-      id: 'seed-1',
-      major: 'RPL',
-      categories: ['Makanan Berat', 'Minuman Segar'],
-      ratings: { cleanliness: 3, price: 4, taste: 4, service: 2 },
-      time: 'Istirahat 1',
-      complaints: ['Penuh banget', 'Panas / Gerah', 'Antre lama'],
-      menuSuggestion: 'Nasi Ayam Katsu',
-      notes: 'Kalau Istirahat 1 kantin penuh banget dan gerah, antrean kasir juga nyampur sama yang ambil makanan.',
-      anonymous: true,
-      authorName: 'Anonim',
-      createdAt: Date.now() - 1000 * 60 * 180,
-      evaluated: false
-    },
-    {
-      id: 'seed-2',
-      major: 'AKL',
-      categories: ['Jajanan / Snack', 'Makanan Sehat'],
-      ratings: { cleanliness: 2, price: 4, taste: 4, service: 3 },
-      time: 'Istirahat 1',
-      complaints: ['Meja kotor', 'Alat bersih-bersih kurang', 'Kurang kursi'],
-      menuSuggestion: 'Salad Buah',
-      notes: 'Banyak sisa tumpahan di meja pojok, petugas piket bilang sapu & pelnya kurang.',
-      anonymous: true,
-      authorName: 'Anonim',
-      createdAt: Date.now() - 1000 * 60 * 140,
-      evaluated: false
-    },
-    {
-      id: 'seed-3',
-      major: 'BD / BR',
-      categories: ['Minuman Segar', 'Jajanan / Snack'],
-      ratings: { cleanliness: 4, price: 3, taste: 3, service: 4 },
-      time: 'Istirahat 2',
-      complaints: ['Menu itu-itu aja', 'Request menu baru', 'Tempatnya jadul'],
-      menuSuggestion: 'Dimsum Mentai',
-      notes: 'Suasana kantin agak jadul, seru kali ya kalau dindingnya dicat ulang atau ada mural anak-anak.',
-      anonymous: false,
-      authorName: 'Nadia - XI BD',
-      createdAt: Date.now() - 1000 * 60 * 95,
-      evaluated: true
-    },
-    {
-      id: 'seed-4',
-      major: 'MP',
-      categories: ['Makanan Berat', 'Minuman Segar'],
-      ratings: { cleanliness: 3, price: 4, taste: 5, service: 3 },
-      time: 'Istirahat 2',
-      complaints: ['Panas / Gerah', 'Penuh banget'],
-      menuSuggestion: 'Es Jeruk Segar',
-      notes: 'Rasanya enak-enak, cuma pas jam 12 kipas angin di area tengah kurang kerasa.',
-      anonymous: true,
-      authorName: 'Anonim',
-      createdAt: Date.now() - 1000 * 60 * 55,
-      evaluated: false
-    },
-    {
-      id: 'seed-5',
-      major: 'LPS',
-      categories: ['Makanan Sehat', 'Minuman Segar'],
-      ratings: { cleanliness: 4, price: 4, taste: 4, service: 4 },
-      time: 'Jam Pulang',
-      complaints: ['Request menu baru'],
-      menuSuggestion: 'Salad Buah',
-      notes: 'Jam pulang pilihan makanan sehat tinggal sedikit, semoga bisa ditambah stok buah potong.',
-      anonymous: true,
-      authorName: 'Anonim',
-      createdAt: Date.now() - 1000 * 60 * 30,
-      evaluated: false
-    },
-    {
-      id: 'seed-6',
-      major: 'ML',
-      categories: ['Makanan Berat'],
-      ratings: { cleanliness: 3, price: 3, taste: 4, service: 3 },
-      time: 'Istirahat 1',
-      complaints: ['Antre lama', 'Harga kemahalan'],
-      menuSuggestion: 'Nasi Ayam Katsu',
-      notes: 'Semoga ada paket hemat pelajar di bawah Rp10.000 yang sudah include minum.',
-      anonymous: true,
-      authorName: 'Anonim',
-      createdAt: Date.now() - 1000 * 60 * 12,
-      evaluated: false
-    }
-  ];
-
   // ==================== STATE ====================
   let aspirations = loadAspirations();
   let currentTab = 'student';
@@ -166,6 +87,11 @@
     status: 'all',
     time: 'all',
     topic: 'all'
+  };
+  const periodFilter = {
+    mode: 'active30',
+    year: new Date().getFullYear(),
+    month: new Date().getMonth()
   };
 
   function createEmptyWizardData() {
@@ -191,14 +117,17 @@
   function loadAspirations() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_ASPIRATIONS));
-        return [...SEED_ASPIRATIONS];
-      }
+      if (!raw) return [];
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [...SEED_ASPIRATIONS];
+      if (!Array.isArray(parsed)) return [];
+      // Bersihkan data contoh demo lama (seed-*) jika masih tersisa di browser
+      const cleaned = parsed.filter((item) => item && typeof item.id === 'string' && !item.id.startsWith('seed-'));
+      if (cleaned.length !== parsed.length) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+      }
+      return cleaned;
     } catch {
-      return [...SEED_ASPIRATIONS];
+      return [];
     }
   }
 
@@ -487,13 +416,89 @@
     }
   }
 
-  function handleFormSubmit(event) {
+  // ==================== CLOUD SYNC (GOOGLE SHEETS) ====================
+  function getGasUrl() {
+    return (GAS_WEB_APP_URL || localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+  }
+
+  function updateSyncBadge() {
+    const badge = document.getElementById('syncStatusBadge');
+    if (!badge) return;
+    if (getGasUrl()) {
+      badge.textContent = '☁️ Google Sheets';
+      badge.classList.add('cloud-on');
+    } else {
+      badge.textContent = '💾 Lokal';
+      badge.classList.remove('cloud-on');
+    }
+  }
+
+  async function syncFetchAspirations(showNotice = false) {
+    const url = getGasUrl();
+    updateSyncBadge();
+    if (!url) return false;
+
+    try {
+      const resp = await fetch(`${url}?t=${Date.now()}`, { method: 'GET' });
+      const json = await resp.json();
+      if (json && json.ok && Array.isArray(json.data)) {
+        aspirations = json.data;
+        saveAspirations();
+        renderDashboard();
+        if (showNotice) showToast('Data berhasil disinkronkan dari Google Sheets ✓', 'success');
+        return true;
+      }
+      throw new Error(json?.error || 'Respons tidak valid');
+    } catch {
+      if (showNotice) showToast('Gagal mengambil data dari Google Sheets. Menampilkan cache lokal.', 'error');
+      return false;
+    }
+  }
+
+  async function syncPostToCloud(payload) {
+    const url = getGasUrl();
+    if (!url) return { ok: false, skipped: true };
+
+    try {
+      const resp = await fetch(url, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const text = await resp.text();
+      if (text.trim().startsWith('<')) {
+        return { ok: false, authError: true };
+      }
+      return JSON.parse(text);
+    } catch {
+      // Fallback no-cors untuk menghindari blokir redirect CORS dari script.google.com
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return { ok: true, opaque: true };
+      } catch {
+        return { ok: false, networkError: true };
+      }
+    }
+  }
+
+  async function handleFormSubmit(event) {
     event.preventDefault();
     if (getRemainingCooldown() > 0) {
       showToast(`Tunggu ${getRemainingCooldown()} detik lagi sebelum mengirim ulang.`, 'error');
       return;
     }
     if (!validateStep(3)) return;
+
+    const submitBtn = document.getElementById('submitAspirationBtn');
+    const prevBtnText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Mengirim... ⏳';
 
     wizardData.menuSuggestion = document.getElementById('menuSuggestion').value.trim();
     wizardData.notes = document.getElementById('notesInput').value.trim();
@@ -517,8 +522,14 @@
       evaluated: false
     };
 
+    const cloudRes = await syncPostToCloud({ action: 'create', entry: newEntry });
+    if (!cloudRes.skipped && !cloudRes.ok) {
+      showToast('Koneksi database bermasalah, tersimpan di perangkat ini.', 'error');
+    }
+
     aspirations.unshift(newEntry);
     saveAspirations();
+    submitBtn.textContent = prevBtnText;
     startCooldown();
 
     const avg = (
@@ -552,7 +563,9 @@
     document.getElementById('pinGate').classList.toggle('hidden', unlocked);
     document.getElementById('dashboardContent').classList.toggle('hidden', !unlocked);
     if (unlocked) {
+      updateSyncBadge();
       renderDashboard();
+      syncFetchAspirations(false);
     } else {
       pinBuffer = '';
       updatePinDots();
@@ -605,9 +618,121 @@
     }
   }
 
+  // ==================== PERIOD & ARCHIVE HELPERS ====================
+  function getPeriodFilteredAspirations() {
+    const now = Date.now();
+    if (periodFilter.mode === 'active30') {
+      return aspirations.filter((item) => now - Number(item.createdAt || 0) <= ARCHIVE_MS);
+    }
+    if (periodFilter.mode === 'month') {
+      return aspirations.filter((item) => {
+        const d = new Date(Number(item.createdAt || 0));
+        return d.getFullYear() === periodFilter.year && d.getMonth() === periodFilter.month;
+      });
+    }
+    return aspirations.filter((item) => {
+      const d = new Date(Number(item.createdAt || 0));
+      return d.getFullYear() === periodFilter.year;
+    });
+  }
+
+  function getPeriodLabel() {
+    if (periodFilter.mode === 'active30') return 'Aktif 30 Hari Terakhir';
+    if (periodFilter.mode === 'month') return `${MONTH_NAMES[periodFilter.month]} ${periodFilter.year}`;
+    return `Tahun ${periodFilter.year} (1 Tahun Penuh)`;
+  }
+
+  function populateYearOptions() {
+    const yearSelect = document.getElementById('periodYearSelect');
+    if (!yearSelect) return;
+    const yearsSet = new Set([new Date().getFullYear()]);
+    aspirations.forEach((item) => {
+      const y = new Date(Number(item.createdAt || 0)).getFullYear();
+      if (!Number.isNaN(y)) yearsSet.add(y);
+    });
+    const sorted = Array.from(yearsSet).sort((a, b) => b - a);
+    yearSelect.innerHTML = sorted.map((y) => `<option value="${y}">${y}</option>`).join('');
+    if (!yearsSet.has(periodFilter.year)) {
+      periodFilter.year = sorted[0];
+    }
+    yearSelect.value = String(periodFilter.year);
+  }
+
+  function syncPeriodControlsUI() {
+    const modeEl = document.getElementById('periodModeSelect');
+    const yearEl = document.getElementById('periodYearSelect');
+    const monthEl = document.getElementById('periodMonthSelect');
+    const noteEl = document.getElementById('archiveStatusNote');
+    if (!modeEl || !yearEl || !monthEl) return;
+
+    modeEl.value = periodFilter.mode;
+    yearEl.classList.toggle('hidden', periodFilter.mode === 'active30');
+    monthEl.classList.toggle('hidden', periodFilter.mode !== 'month');
+    monthEl.value = String(periodFilter.month);
+
+    if (noteEl) {
+      const now = Date.now();
+      const activeCount = aspirations.filter((i) => now - Number(i.createdAt || 0) <= ARCHIVE_MS).length;
+      const archiveCount = aspirations.length - activeCount;
+      noteEl.textContent = `${activeCount} data aktif (≤ 30 hari) • ${archiveCount} data di arsip (> 30 hari). Periode aktif: ${getPeriodLabel()}.`;
+    }
+  }
+
+  function renderMonthlyBarChart() {
+    const chartEl = document.getElementById('monthlyBarChart');
+    const yearLbl = document.getElementById('chartYearLabel');
+    if (!chartEl) return;
+
+    const targetYear = periodFilter.mode === 'active30' ? new Date().getFullYear() : periodFilter.year;
+    if (yearLbl) yearLbl.textContent = String(targetYear);
+
+    const monthBuckets = Array.from({ length: 12 }, () => ({ sum: 0, count: 0 }));
+    aspirations.forEach((item) => {
+      const d = new Date(Number(item.createdAt || 0));
+      if (d.getFullYear() !== targetYear) return;
+      const m = d.getMonth();
+      const r = item.ratings || {};
+      const avg = (Number(r.cleanliness || 0) + Number(r.price || 0) + Number(r.taste || 0) + Number(r.service || 0)) / 4;
+      monthBuckets[m].sum += avg;
+      monthBuckets[m].count += 1;
+    });
+
+    chartEl.innerHTML = monthBuckets
+      .map((bucket, idx) => {
+        const hasData = bucket.count > 0;
+        const avg = hasData ? bucket.sum / bucket.count : 0;
+        const pct = hasData ? Math.max(6, Math.round((avg / 5) * 100)) : 0;
+        const fillClass = !hasData
+          ? 'fill-empty'
+          : avg >= 4.0
+            ? 'fill-green'
+            : avg >= 3.0
+              ? 'fill-yellow'
+              : 'fill-red';
+        const isActive = periodFilter.mode === 'month' && periodFilter.year === targetYear && periodFilter.month === idx;
+
+        return `
+          <button
+            type="button"
+            class="mbar-col ${isActive ? 'active-month' : ''}"
+            data-chart-month="${idx}"
+            data-chart-year="${targetYear}"
+            title="${MONTH_NAMES[idx]} ${targetYear}: ${hasData ? `${avg.toFixed(2)} / 5.0 (${bucket.count} suara)` : 'Belum ada data'}"
+          >
+            <span class="mbar-val">${hasData ? avg.toFixed(2) : '-'}</span>
+            <span class="mbar-track">
+              <span class="mbar-fill ${fillClass}" style="height: ${pct}%;"></span>
+            </span>
+            <span class="mbar-lbl">${MONTH_SHORT[idx]}</span>
+          </button>
+        `;
+      })
+      .join('');
+  }
+
   // ==================== TEACHER DASHBOARD ANALYTICS ====================
-  function computeAnalytics() {
-    const total = aspirations.length;
+  function computeAnalytics(dataset = aspirations) {
+    const total = dataset.length;
     if (total === 0) {
       return null;
     }
@@ -626,7 +751,7 @@
     const menuMap = new Map();
     let evaluatedCount = 0;
 
-    aspirations.forEach((item) => {
+    dataset.forEach((item) => {
       if (item.evaluated) evaluatedCount++;
       INDICATORS.forEach((ind) => {
         sums[ind.id] += Number(item.ratings?.[ind.id] || 0);
@@ -787,9 +912,25 @@
   }
 
   function renderDashboard() {
-    const stats = computeAnalytics();
+    populateYearOptions();
+    syncPeriodControlsUI();
+    renderMonthlyBarChart();
+
+    const scopedData = getPeriodFilteredAspirations();
+    const stats = computeAnalytics(scopedData);
     if (!stats) {
-      document.getElementById('kpiGrid').innerHTML = '<div class="empty-feed">Belum ada data aspirasi siswa.</div>';
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="empty-feed" style="grid-column:1/-1;">
+          Belum ada data aspirasi pada periode <strong>${escapeHtml(getPeriodLabel())}</strong>.
+        </div>
+      `;
+      document.getElementById('indicatorBars').innerHTML = '<span style="font-size:0.84rem;color:var(--muted);">Menunggu data masuk...</span>';
+      document.getElementById('recommendationsList').innerHTML = '<span style="font-size:0.84rem;color:var(--muted);">Rekomendasi otomatis akan muncul setelah ada aspirasi masuk.</span>';
+      document.getElementById('tasteChart').innerHTML = '<span style="font-size:0.84rem;color:var(--muted);">Belum ada data peta selera.</span>';
+      document.getElementById('topMenusList').innerHTML = '<span style="font-size:0.84rem;color:var(--muted);">Belum ada usulan menu.</span>';
+      document.getElementById('peakAndMajors').innerHTML = '<span style="font-size:0.84rem;color:var(--muted);">Belum ada data jam sibuk &amp; jurusan.</span>';
+      populateTopicFilter();
+      renderFeed();
       return;
     }
 
@@ -945,7 +1086,8 @@
 
   function renderFeed() {
     const feedEl = document.getElementById('aspirationsFeed');
-    const filtered = aspirations.filter((item) => {
+    const scopedData = getPeriodFilteredAspirations();
+    const filtered = scopedData.filter((item) => {
       if (feedFilters.status === 'pending' && item.evaluated) return false;
       if (feedFilters.status === 'done' && !item.evaluated) return false;
       if (feedFilters.time !== 'all' && item.time !== feedFilters.time) return false;
@@ -1020,56 +1162,109 @@
   }
 
   function exportCsv() {
-    if (aspirations.length === 0) {
-      showToast('Belum ada data untuk diekspor.', 'error');
+    const exportData = getPeriodFilteredAspirations();
+    if (exportData.length === 0) {
+      showToast(`Belum ada data pada periode ${getPeriodLabel()} untuk diekspor.`, 'error');
       return;
     }
+
+    const formatDateCsv = (ts) => {
+      if (!ts) return '-';
+      const d = new Date(Number(ts));
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+
+    const stats = computeAnalytics(exportData);
+    const evaluatedTotal = exportData.filter((a) => a.evaluated).length;
+    const avgOverall = stats ? stats.overallAvg.toFixed(2).replace('.', ',') : '0,00';
+
+    const escapeCsv = (v) => `"${String(v ?? '').replace(/\r?\n/g, ' ').replace(/"/g, '""')}"`;
+    const toRow = (cols) => cols.map(escapeCsv).join(';');
+
+    const reportMeta = [
+      toRow(['LAPORAN EVALUASI & ASPIRASI KANTIN — SMK NEGERI 20 JAKARTA']),
+      toRow([
+        'Periode Laporan',
+        getPeriodLabel(),
+        'Tanggal Unduh',
+        formatDateCsv(Date.now()),
+        'Total Aspirasi',
+        exportData.length,
+        'Terverifikasi',
+        evaluatedTotal,
+        'Indeks Kepuasan',
+        `${avgOverall} / 5,00`
+      ]),
+      ''
+    ];
+
     const headers = [
-      'ID',
-      'Waktu_Kirim',
+      'No',
+      'Tanggal & Jam',
       'Jurusan',
       'Pengirim',
-      'Waktu_Kejadian',
-      'Kategori_Favorit',
-      'Kebersihan',
-      'Harga',
-      'Cita_Rasa',
-      'Layanan',
+      'Waktu Kejadian',
+      'Kategori Favorit',
+      'Kebersihan (1-5)',
+      'Harga (1-5)',
+      'Cita Rasa (1-5)',
+      'Layanan (1-5)',
+      'Rata-Rata',
       'Keluhan',
-      'Usulan_Menu',
-      'Catatan',
-      'Status_Evaluasi'
+      'Usulan Menu',
+      'Catatan Siswa',
+      'Status Verifikasi',
+      'Waktu Verifikasi'
     ];
-    const escapeCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = aspirations.map((a) => [
-      a.id,
-      new Date(a.createdAt).toLocaleString('id-ID'),
-      a.major,
-      a.authorName || 'Anonim',
-      a.time,
-      (a.categories || []).join('; '),
-      a.ratings.cleanliness,
-      a.ratings.price,
-      a.ratings.taste,
-      a.ratings.service,
-      (a.complaints || []).join('; '),
-      a.menuSuggestion || '',
-      a.notes || '',
-      a.evaluated ? 'Sudah Dievaluasi' : 'Belum Dievaluasi'
-    ]);
+
+    const rows = exportData.map((a, idx) => {
+      const avg = (
+        (Number(a.ratings.cleanliness || 0) +
+          Number(a.ratings.price || 0) +
+          Number(a.ratings.taste || 0) +
+          Number(a.ratings.service || 0)) /
+        4
+      ).toFixed(2).replace('.', ',');
+
+      return toRow([
+        idx + 1,
+        formatDateCsv(a.createdAt),
+        a.major,
+        a.authorName || 'Anonim',
+        a.time,
+        (a.categories || []).join(', ') || '-',
+        a.ratings.cleanliness,
+        a.ratings.price,
+        a.ratings.taste,
+        a.ratings.service,
+        avg,
+        (a.complaints || []).join(', ') || '-',
+        a.menuSuggestion || '-',
+        a.notes || '-',
+        a.evaluated ? 'Terverifikasi / Sudah Dievaluasi' : 'Belum Dievaluasi',
+        a.evaluated && a.evaluatedAt ? formatDateCsv(a.evaluatedAt) : '-'
+      ]);
+    });
 
     const csvContent =
-      '\uFEFF' + [headers, ...rows].map((row) => row.map(escapeCsv).join(',')).join('\r\n');
+      '\uFEFFsep=;\r\n' + [...reportMeta, toRow(headers), ...rows].join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `evaluasi-kantin-smkn20-${new Date().toISOString().slice(0, 10)}.csv`;
+    const periodSlug =
+      periodFilter.mode === 'active30'
+        ? 'aktif-30-hari'
+        : periodFilter.mode === 'month'
+          ? `${periodFilter.year}-${MONTH_SHORT[periodFilter.month].toLowerCase()}`
+          : `${periodFilter.year}-tahunan`;
+    link.download = `laporan-kantin-smkn20-${periodSlug}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    showToast('Rekap CSV berhasil diunduh!', 'success');
+    showToast('Laporan CSV rapi berhasil diunduh!', 'success');
   }
 
   // ==================== EVENT BINDINGS ====================
@@ -1204,15 +1399,54 @@
         showToast('Dashboard dikunci kembali.');
       });
 
+      document.getElementById('refreshDashBtn')?.addEventListener('click', () => {
+        if (!getGasUrl()) {
+          renderDashboard();
+          showToast('Mode lokal: tempel URL Google Apps Script di app.js untuk sinkronisasi online.');
+          return;
+        }
+        syncFetchAspirations(true);
+      });
+
       document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
 
-      document.getElementById('resetDemoBtn').addEventListener('click', () => {
-        if (confirm('Kembalikan data ke contoh demo awal? Data baru yang belum diekspor akan diganti.')) {
-          aspirations = [...SEED_ASPIRATIONS];
+      document.getElementById('clearDataBtn').addEventListener('click', async () => {
+        if (aspirations.length === 0) {
+          showToast('Data sudah kosong.');
+          return;
+        }
+        if (confirm('Hapus semua data aspirasi yang tersimpan? Pastikan sudah ekspor CSV jika perlu.')) {
+          aspirations = [];
           saveAspirations();
           renderDashboard();
-          showToast('Data demo berhasil dipulihkan.', 'success');
+          await syncPostToCloud({ action: 'clearAll' });
+          showToast('Semua data aspirasi telah dikosongkan.');
         }
+      });
+
+      // Period & Archive Filter controls
+      document.getElementById('periodModeSelect')?.addEventListener('change', (e) => {
+        periodFilter.mode = e.target.value;
+        renderDashboard();
+      });
+
+      document.getElementById('periodYearSelect')?.addEventListener('change', (e) => {
+        periodFilter.year = Number(e.target.value);
+        renderDashboard();
+      });
+
+      document.getElementById('periodMonthSelect')?.addEventListener('change', (e) => {
+        periodFilter.month = Number(e.target.value);
+        renderDashboard();
+      });
+
+      document.getElementById('monthlyBarChart')?.addEventListener('click', (e) => {
+        const col = e.target.closest('[data-chart-month]');
+        if (!col) return;
+        periodFilter.mode = 'month';
+        periodFilter.year = Number(col.dataset.chartYear);
+        periodFilter.month = Number(col.dataset.chartMonth);
+        renderDashboard();
       });
 
       // Feed Filters
@@ -1237,19 +1471,29 @@
       });
 
       // Feed Evaluate Toggle
-      document.getElementById('aspirationsFeed').addEventListener('click', (e) => {
+      document.getElementById('aspirationsFeed').addEventListener('click', async (e) => {
         const evalBtn = e.target.closest('[data-eval-id]');
         if (!evalBtn) return;
         const id = evalBtn.dataset.evalId;
         const target = aspirations.find((item) => item.id === id);
         if (!target) return;
         target.evaluated = !target.evaluated;
+        target.evaluatedAt = target.evaluated ? Date.now() : null;
         saveAspirations();
         renderDashboard();
         showToast(
-          target.evaluated ? 'Ditandai sudah dievaluasi ✓' : 'Dikembalikan ke belum dievaluasi',
+          target.evaluated ? 'Terverifikasi sudah dievaluasi ✓' : 'Dikembalikan ke belum dievaluasi',
           target.evaluated ? 'success' : 'default'
         );
+        const cloudRes = await syncPostToCloud({
+          action: 'toggleEvaluated',
+          id,
+          evaluated: target.evaluated,
+          evaluatedAt: target.evaluatedAt
+        });
+        if (!cloudRes.skipped && !cloudRes.ok) {
+          showToast('Gagal sinkron status verifikasi ke Google Sheets.', 'error');
+        }
       });
     }
 
