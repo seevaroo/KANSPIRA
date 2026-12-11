@@ -189,7 +189,11 @@
   position: fixed;
   inset: 0;
   z-index: 98;
-  background: rgba(255, 253, 245, 0.96);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -258,7 +262,7 @@
   top: 76px;
   right: 16px;
   left: 16px;
-  z-index: 90;
+  z-index: 120;
   display: flex;
   flex-direction: column;
   align-items: center;

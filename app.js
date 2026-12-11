@@ -1682,6 +1682,9 @@
             <button type="button" id="retryOnlineBtn" class="btn-primary" style="margin-left:0;width:100%;">
               🔄 Coba Lagi
             </button>
+            <a href="./index.html" class="btn-secondary" style="text-decoration:none;width:100%;">
+              ← Kembali ke Beranda
+            </a>
           </div>
         </div>
       </div>
@@ -1710,13 +1713,31 @@
 
     window.addEventListener('offline', updateOnlineState);
 
+    let retryCooldownTimer = null;
     retryBtn?.addEventListener('click', () => {
+      if (retryBtn.disabled) return;
       if (navigator.onLine) {
         updateOnlineState();
         showToast('Koneksi internet terhubung ✓', 'success');
-      } else {
-        showToast('Masih belum ada koneksi internet.', 'error');
+        return;
       }
+
+      showToast('Masih belum ada koneksi internet.', 'error');
+      let sec = 3;
+      retryBtn.disabled = true;
+      retryBtn.textContent = `Tunggu ${sec} detik...`;
+      if (retryCooldownTimer) clearInterval(retryCooldownTimer);
+      retryCooldownTimer = setInterval(() => {
+        sec -= 1;
+        if (sec > 0) {
+          retryBtn.textContent = `Tunggu ${sec} detik...`;
+        } else {
+          clearInterval(retryCooldownTimer);
+          retryCooldownTimer = null;
+          retryBtn.disabled = false;
+          retryBtn.textContent = '🔄 Coba Lagi';
+        }
+      }, 1000);
     });
 
     updateOnlineState();
