@@ -9,8 +9,10 @@
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzwkOLv8_7K8I9dhLp4GS8KL2jEaaO_UJY8LLEmGMNABSeCQOfcOhfLZvE7GSVRAO1NXg/exec';
   const GAS_URL_STORAGE_KEY = 'smkn20_kantin_gas_url';
   const STORAGE_KEY = 'smkn20_kantin_aspirations_v1';
+  const DRAFT_KEY = 'smkn20_kantin_draft_v1';
   const COOLDOWN_KEY = 'smkn20_kantin_cooldown_until';
   const PIN_SESSION_KEY = 'smkn20_kantin_teacher_unlocked';
+  const DASH_MOBILE_TAB_KEY = 'kanspira_dash_mobile_tab';
   const TEACHER_PIN = '2020';
   const COOLDOWN_SECONDS = 30;
   const ARCHIVE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -142,6 +144,58 @@
     }
   }
 
+  function saveDraft() {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ step: currentStep, data: wizardData }));
+    } catch {
+      // Ignore storage quota errors for draft
+    }
+  }
+
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.data) return false;
+      const d = parsed.data;
+      wizardData.major = d.major || '';
+      wizardData.categories = Array.isArray(d.categories) ? d.categories : [];
+      wizardData.ratings = {
+        cleanliness: Number(d.ratings?.cleanliness || 0),
+        price: Number(d.ratings?.price || 0),
+        taste: Number(d.ratings?.taste || 0),
+        service: Number(d.ratings?.service || 0)
+      };
+      wizardData.time = d.time || '';
+      wizardData.complaints = Array.isArray(d.complaints) ? d.complaints : [];
+      wizardData.menuSuggestion = d.menuSuggestion || '';
+      wizardData.notes = d.notes || '';
+      wizardData.anonymous = typeof d.anonymous === 'boolean' ? d.anonymous : true;
+      wizardData.authorName = d.authorName || '';
+      currentStep = Math.max(1, Math.min(3, Number(parsed.step || 1)));
+      return Boolean(
+        wizardData.major ||
+        wizardData.categories.length ||
+        Object.values(wizardData.ratings).some(Boolean) ||
+        wizardData.time ||
+        wizardData.complaints.length ||
+        wizardData.menuSuggestion ||
+        wizardData.notes
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  function clearDraft() {
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // Ignore
+    }
+  }
+
   // ==================== HELPERS ====================
   function escapeHtml(str) {
     return String(str ?? '')
@@ -226,6 +280,11 @@
     teacherView.classList.toggle('active', tab === 'teacher');
 
     closeSidebar();
+
+    const nextHash = tab === 'teacher' ? '#guru' : '';
+    if (window.location.hash !== nextHash) {
+      history.replaceState(null, '', window.location.pathname + window.location.search + nextHash);
+    }
 
     if (tab === 'teacher') {
       checkTeacherAuth();
@@ -362,6 +421,7 @@
   }
 
   function resetWizard() {
+    clearDraft();
     Object.assign(wizardData, createEmptyWizardData());
     currentStep = 1;
     syncStep1Selections();
@@ -532,6 +592,7 @@
 
     aspirations.unshift(newEntry);
     saveAspirations();
+    clearDraft();
     submitBtn.textContent = prevBtnText;
     startCooldown();
 
@@ -1301,6 +1362,7 @@
         if (!btn) return;
         wizardData.major = btn.dataset.major;
         syncStep1Selections();
+        saveDraft();
       });
 
       // Step 1: Visual Category cards (multi-select)
@@ -1315,6 +1377,7 @@
           wizardData.categories.splice(idx, 1);
         }
         syncStep1Selections();
+        saveDraft();
       });
 
       // Step 2: Emoji Ratings
@@ -1325,6 +1388,7 @@
         const val = Number(btn.dataset.value);
         wizardData.ratings[ind] = val;
         renderRatingCards();
+        saveDraft();
       });
 
       // Step 3: Time chips
@@ -1333,6 +1397,7 @@
         if (!btn) return;
         wizardData.time = btn.dataset.time;
         syncStep3Selections();
+        saveDraft();
       });
 
       // Step 3: Quick complaint chips (multi-select)
@@ -1348,6 +1413,7 @@
         }
         chip.classList.toggle('selected', idx === -1);
         chip.setAttribute('aria-pressed', String(idx === -1));
+        saveDraft();
       });
 
       // Step 3: Menu preset tags
@@ -1357,13 +1423,29 @@
         const input = document.getElementById('menuSuggestion');
         input.value = tag.dataset.preset;
         wizardData.menuSuggestion = input.value;
+        saveDraft();
         input.focus();
+      });
+
+      // Step 3: Live input auto-save
+      document.getElementById('menuSuggestion').addEventListener('input', (e) => {
+        wizardData.menuSuggestion = e.target.value;
+        saveDraft();
+      });
+      document.getElementById('notesInput').addEventListener('input', (e) => {
+        wizardData.notes = e.target.value;
+        saveDraft();
+      });
+      document.getElementById('studentName').addEventListener('input', (e) => {
+        wizardData.authorName = e.target.value;
+        saveDraft();
       });
 
       // Step 3: Anonymous toggle
       document.getElementById('anonymousToggle').addEventListener('change', (e) => {
         wizardData.anonymous = e.target.checked;
         document.getElementById('identityWrap').classList.toggle('hidden', wizardData.anonymous);
+        saveDraft();
       });
 
       // Wizard navigation
@@ -1372,6 +1454,7 @@
         if (currentStep < 3) {
           currentStep++;
           updateWizardUI();
+          saveDraft();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       });
@@ -1380,6 +1463,7 @@
         if (currentStep > 1) {
           currentStep--;
           updateWizardUI();
+          saveDraft();
         }
       });
 
@@ -1393,6 +1477,7 @@
         const btn = e.target.closest('[data-dash-tab-btn]');
         if (!btn) return;
         const targetTab = btn.dataset.dashTabBtn;
+        sessionStorage.setItem(DASH_MOBILE_TAB_KEY, targetTab);
 
         document.querySelectorAll('[data-dash-tab-btn]').forEach((b) => {
           const active = b === btn;
@@ -1617,13 +1702,32 @@
     if (verBuild) verBuild.textContent = `v${APP_VERSION} (Neo-Brutalism Edition)`;
 
     if (document.getElementById('wizardCard')) {
+      const hasDraft = loadDraft();
+      syncStep1Selections();
       renderRatingCards();
+      syncStep3Selections();
       updateWizardUI();
       refreshCooldownUI();
+      if (hasDraft) {
+        showToast('Draf isian sebelumnya dipulihkan ✓', 'success');
+      }
     }
     bindEvents();
-    if (document.getElementById('teacherView') && window.location.hash === '#guru') {
-      switchTab('teacher');
+    if (document.getElementById('teacherView')) {
+      const savedMobileTab = sessionStorage.getItem(DASH_MOBILE_TAB_KEY);
+      if (savedMobileTab) {
+        document.querySelectorAll('[data-dash-tab-btn]').forEach((b) => {
+          const active = b.dataset.dashTabBtn === savedMobileTab;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        document.querySelectorAll('[data-dash-tab]').forEach((panel) => {
+          panel.classList.toggle('mobile-tab-active', panel.dataset.dashTab === savedMobileTab);
+        });
+      }
+      if (window.location.hash === '#guru') {
+        switchTab('teacher');
+      }
     }
     registerServiceWorker();
   }
