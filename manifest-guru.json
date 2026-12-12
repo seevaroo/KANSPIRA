@@ -1,0 +1,41 @@
+{
+  "id": "./guru.html",
+  "name": "KANSPIRA — Dashboard Guru",
+  "short_name": "KANSPIRA Guru",
+  "description": "Dashboard Evaluasi Kantin SMK Negeri 20 Jakarta untuk Guru & Pembina.",
+  "start_url": "./guru.html",
+  "scope": "./guru.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fffdf5",
+  "theme_color": "#fffdf5",
+  "lang": "id-ID",
+  "dir": "ltr",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
