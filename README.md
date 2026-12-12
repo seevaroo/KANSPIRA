@@ -1,138 +1,152 @@
-# 🏫 Sistem Evaluasi & Aspirasi Kantin — SMK Negeri 20 Jakarta
+# 🏫 KANSPIRA — Sistem Evaluasi & Aspirasi Kantin SMK Negeri 20 Jakarta
 
-Aplikasi web interaktif berbasis **HTML, CSS, dan JavaScript** yang dirancang untuk menjembatani suara siswa dan evaluasi pengelola kantin di **SMK Negeri 20 Jakarta**. Mengusung pendekatan **antarmuka bertahap (3-Step Wizard)**, **akses hibrida (tanpa login untuk siswa, proteksi PIN untuk guru)**, serta desain **responsif lintas perangkat (Mobile, Desktop, & siap `.APK`)**.
+Aplikasi web interaktif & **Progressive Web App (PWA)** bergaya **Neo-Brutalism** yang dirancang untuk menjembatani suara siswa dan evaluasi pengelola kantin di **SMK Negeri 20 Jakarta**. Mengusung alur pengisian **3-Step Wizard**, **akses hibrida (tanpa login untuk siswa, proteksi PIN untuk guru)**, **sinkronisasi database Google Sheets lintas perangkat**, serta siap dikemas menjadi aplikasi Android (`.APK`).
+
+---
 
 ## 🎯 Tujuan & Manfaat
 
-* **Bagi Siswa:** Menyediakan ruang aspirasi bebas hambatan (*tanpa perlu membuat akun/login*) dengan alur pengisian singkat (kurang dari 30 detik), mendukung mode anonim, pilihan kartu selera visual, serta tombol keluhan siap ketuk (*quick-chips*) yang sesuai dengan kondisi nyata di kantin sekolah.
+* **Bagi Siswa:** Menyediakan ruang aspirasi bebas hambatan (*tanpa perlu membuat akun/login*) dengan alur pengisian singkat (< 30 detik), mendukung **Mode Anonim**, **Auto-Save Draf** otomatis jika tidak sengaja keluar, pilihan kartu selera visual, rating emoji, serta tombol keluhan siap ketuk (*quick-chips*).
+* **Bagi Guru & Pembina Kantin:** Memantau indeks kepuasan secara *real-time* lintas perangkat (HP maupun Laptop/PC), melihat **Diagram Batang Indeks Kepuasan 1 Tahun**, menelusuri **Arsip per Bulan/Tahun**, mendapatkan **rekomendasi tindakan otomatis**, memverifikasi aspirasi, serta mengunduh **Laporan CSV** siap cetak di Excel.
 
-* **Bagi Guru & Pembina Kantin:** Memudahkan pemetaan selera makanan siswa SMKN 20 Jakarta, memantau indeks kepuasan secara *real-time* baik dari **HP (Mobile)** maupun **Laptop/PC (Desktop)**, serta mendapatkan rekomendasi tindakan konkret berdasarkan skor terendah dan keluhan terbanyak.
+---
 
 ## 📱 Dukungan Lintas Perangkat (Mobile, Desktop & `.APK`)
 
-Aplikasi dibangun dengan konsep **Single Responsive Web & Progressive Web App (PWA)** sehingga satu tautan (*link*) dapat melayani tiga kebutuhan akses sekaligus:
+| Jalur Akses | Tampilan & Perangkat | Pengguna & Fungsi Utama |
+| :--- | :--- | :--- |
+| **1. Web Mobile** | *Mobile-First UI*, navigasi *hamburger drawer*, dan tab ringkas di Dashboard Guru (tanpa *scroll* panjang) | **Siswa** (mengisi aspirasi via QR Code / link) & **Guru** (memantau serta memverifikasi langsung dari HP). |
+| **2. Web Desktop** | Tata letak *grid* multi-kolom dengan *top navbar* horizontal | **Guru & Pembina Kantin** (analisis mendalam grafik, KPI, arsip tahunan, dan ekspor laporan). |
+| **3. Aplikasi Android (`.APK`)** | PWA (`manifest.json` + `sw.js`) yang dikemas via **PWABuilder** | Dapat diinstal langsung di HP Android siswa, guru, maupun perangkat stan survei kantin. |
 
-| Jalur Akses | Tampilan & Perangkat | Pengguna & Fungsi Utama | 
-| ----- | ----- | ----- | 
-| **1. Link Web (Mode Mobile)** | Otomatis menyesuaikan layar ponsel (*Mobile-First UI*) | **Siswa** (mengisi aspirasi via *scan* QR Code kantin) & **Guru/Pembina** (memantau dashboard dan menindaklanjuti saran langsung dari HP). | 
-| **2. Link Web (Mode Desktop)** | Tata letak *grid* multi-kolom untuk layar lebar (Laptop/PC) | **Guru & Pembina Kantin** (analisis mendalam grafik selera, KPI, dan rekap evaluasi di ruang guru). | 
-| **3. Aplikasi Android (`.APK`)** | Dibungkus dari link web via PWA / **PWABuilder** | Dapat diinstal langsung di HP Android siswa, guru, maupun perangkat stan survei kantin tanpa mengulang pembuatan kode. | 
+---
 
-## 🔐 Konsep Akses Hibrida (Tanpa Login Siswa)
+## 🔐 Konsep Akses Hibrida
 
-* **Siswa (Akses Terbuka & Anonim):** Tidak memerlukan *username* atau *password* agar siswa tidak malas mengisi survei dan lebih berani menyampaikan kritik secara jujur. Dilengkapi pembatasan jeda pengiriman (*cooldown*) lokal untuk mencegah *spam* berulang.
+* **Siswa (Tanpa Login & Anonim):** Tidak memerlukan *username* atau *password*. Dilengkapi jeda pengiriman (*cooldown*) **30 detik** untuk mencegah *spam* berulang serta fitur **klik ulang untuk membatalkan pilihan** pada jurusan, emoji, dan waktu kejadian.
+* **Guru & Pembina Kantin (Proteksi PIN):** Dashboard dilindungi **PIN 4 digit** *(PIN Default: `2020`)* dengan dukungan keypad sentuh maupun keyboard fisik.
 
-* **Guru & Pembina Kantin (Proteksi PIN):** Halaman analitik dan manajemen tindak lanjut dilindungi menggunakan **PIN 4 digit** *(PIN Default: `2020`)* sehingga tetap aman diakses dari HP maupun laptop tanpa memerlukan server autentikasi yang rumit.
+---
 
 ## ✨ Fitur Utama
 
-### 1. Ruang Aspirasi Siswa (Alur 3 Langkah Interaktif)
+### 1. Beranda & Halaman Informasi (`index.html`, `faq.html`, `about.html`)
+* **Beranda Neo-Brutalist:** Menampilkan *hero section*, ilustrasi vektor megafon aspirasi, pita *marquee*, dan 4 kartu alur singkat penggunaan (`01`–`04`).
+* **Halaman FAQ (`faq.html`):** Pusat bantuan interaktif (*accordion*) seputar cara penggunaan dan privasi siswa.
+* **Halaman Tentang (`about.html`):** Informasi aplikasi, platform, dan **versi aplikasi dinamis** yang dikendalikan langsung dari konstanta `APP_VERSION` di `app.js`.
+* **Notifikasi Dynamic Island:** Notifikasi ringkas di tengah atas layar untuk *desktop* maupun *mobile*.
 
-Antarmuka dirancang bebas dari kesan mengisi tabel dengan memecah alur menjadi 3 tahap singkat:
-
+### 2. Ruang Aspirasi Siswa (`aspirasi.html`)
 * **Langkah 1 — Profil & Peta Selera:**
-
-  * Pemilihan kompetensi keahlian SMKN 20 Jakarta (**AKL, MP, BD / BR, LPS,ML dan RPL**) menggunakan tombol *pill/chip* interaktif.
-
-  * Pemilihan kategori makanan/minuman favorit berbasis kartu visual (*Makanan Berat, Jajanan/Snack, Minuman Segar, Makanan Sehat*).
-
+  * Pemilihan 7 kompetensi keahlian SMKN 20 Jakarta (**AKL, MP, BD, BR, LPS, ML, dan RPL**).
+  * Pemilihan kategori favorit berbasis kartu visual (*Makanan Berat, Jajanan/Snack, Minuman Segar, Makanan Sehat*).
 * **Langkah 2 — Penilaian Cepat Berbasis Ekspresi (Emoji Rating):**
+  * 5 tombol ekspresi interaktif (**😡 😕 😐 🙂 😍**) untuk 4 indikator utama: *Kebersihan & Higienitas*, *Keterjangkauan Harga*, *Cita Rasa & Variasi Menu*, dan *Kecepatan Layanan & Antrean*.
+* **Langkah 3 — Kondisi Kantin, Waktu Kejadian & Usulan Menu:**
+  * **Waktu Kejadian:** `Istirahat 1`, `Istirahat 2`, atau `Jam Pulang`.
+  * **Keluhan Cepat (*Quick-Chips*):** *Kepadatan & Suhu* (`Panas / Gerah`, `Penuh banget`, `Kurang kursi`), *Fasilitas & Kebersihan* (`Tempatnya jadul`, `Meja kotor`, `Alat bersih-bersih kurang`), serta *Layanan & Menu* (`Antre lama`, `Menu itu-itu aja`, `Harga kemahalan`, `Request menu baru`).
+  * **Usulan Menu Spesifik, Catatan & Mode Anonim** dengan **Auto-Save Draf** otomatis.
 
-  * Mengganti deretan angka skala 1–5 yang kaku dengan **5 tombol ekspresi interaktif (😡 😕 😐 🙂 😍)** untuk menilai 4 indikator utama:
+### 3. Dashboard Evaluasi Guru (`index.html#guru`)
+* **Ringkasan KPI:** Total suara siswa, indeks kepuasan rata-rata, kategori terfavorit, dan aspek prioritas perbaikan berkode warna *(Hijau, Kuning, Merah)*.
+* **Diagram Batang Indeks Kepuasan (1 Tahun):** Visualisasi skor rata-rata bulanan (`Jan`–`Des`) yang dapat diklik untuk langsung memfilter periode bulan tersebut.
+* **Arsip Otomatis 30 Hari & Filter Periode:** Data berusia `<= 30 hari` tampil di daftar aktif agar hemat ruang; data `> 30 hari` masuk ke **Arsip** dan tetap dapat dicari berdasarkan **Tahun & Bulan** atau **Rekap 1 Tahun Penuh**.
+* **Rekomendasi Evaluasi Otomatis:** Menganalisis indikator terendah dan kombinasi keluhan terbanyak untuk menghasilkan saran tindakan nyata.
+* **Visualisasi Peta Selera, Menu Terbanyak, & Jam Sibuk.**
+* **Feed Tindak Lanjut & Ekspor Laporan CSV:** Filter status/waktu/keluhan, tombol **"Tandai Sudah Dievaluasi"** (tersinkronisasi ke Google Sheets dengan stempel waktu verifikasi), serta **Ekspor CSV** rapi siap buka di Microsoft Excel (`sep=;`).
 
-    1. Kebersihan & Higienitas
+### 4. Layar Offline & Mode Maintenance (`offline.html`, `maintenance.html`)
+* **Deteksi Koneksi Real-Time (`OFFLINE.EXE`):** Otomatis muncul di seluruh halaman ketika internet terputus, dilengkapi tombol **`🔄 Coba Lagi`** (jeda 3 detik) dan **`← Kembali ke Beranda`**.
+* **Mode Maintenance (`MAINTENANCE_MODE`):** Cukup ubah `MAINTENANCE_MODE = true` di `app.js` untuk mengalihkan seluruh pengunjung ke halaman pemeliharaan.
 
-    2. Keterjangkauan Harga Sesuai Uang Saku
-
-    3. Cita Rasa & Variasi Menu
-
-    4. Kecepatan Layanan & Antrean
-
-* **Langkah 3 — Usulan Menu, Waktu Kejadian & Tombol Keluhan Cepat:**
-
-  * **Pilihan Waktu Kejadian (1-Klik):** `Istirahat 1`, `Istirahat 2`, atau `Jam Pulang` untuk memetakan kepadatan jam sibuk (*peak hour*).
-
-  * **Tombol Keluhan & Kondisi Kantin (Tanpa Simbol Kaku / Bahasa Natural):**
-
-    * *Kepadatan & Suhu:* `Panas / Gerah`, `Penuh banget`, `Kurang kursi`
-
-    * *Fasilitas & Kebersihan:* `Tempatnya jadul`, `Meja kotor`, `Alat bersih-bersih kurang` *(sapu & pel terbatas)*
-
-    * *Layanan & Menu:* `Antre lama`, `Menu itu-itu aja`, `Harga kemahalan`, `Request menu baru`
-
-  * **Kolom Usulan Menu Spesifik & Catatan Tambahan:** Mendukung pengiriman dengan opsi **Mode Anonim**.
-
-### 2. Dashboard Evaluasi Guru (Responsif Mobile & Desktop)
-
-* **Ringkasan KPI (Key Performance Indicators):** Menampilkan total suara siswa, indeks kepuasan rata-rata, kategori makanan paling diminati, serta aspek prioritas perbaikan dengan kode warna *(Hijau, Kuning, Merah)*.
-
-* **Rekomendasi Evaluasi Otomatis Berbasis Masalah Nyata:** Sistem menganalisis indikator terendah sekaligus kombinasi keluhan terbanyak dan menyusun saran tindakan konkret, seperti:
-
-  * *Kepadatan & Suhu (`Istirahat 1` + `Penuh banget` + `Panas / Gerah`):* Rekomendasi penataan ulang meja komunal, penambahan kursi, penyalaan kipas/exhaust sebelum bel istirahat, dan pemisahan jalur antrean.
-
-  * *Fasilitas & Kebersihan (`Alat bersih-bersih kurang` / `Meja kotor`):* Rekomendasi pengadaan tambahan paket sapu, pel, dan tempat sampah terpilah di tiap sudut kantin agar petugas/piket tidak kekurangan alat.
-
-  * *Suasana Kantin (`Tempatnya jadul`):* Rekomendasi peremajaan cat dinding, meja/kursi, atau kolaborasi mural siswa.
-
-* **Visualisasi Peta Selera Siswa:** Grafik batang proporsional kategori makanan terfavorit beserta daftar menu permintaan terbanyak.
-
-* **Feed Tindak Lanjut Aspirasi:** Tampilan masukan siswa bergaya kartu ulasan modern yang nyaman di-*scroll* pada layar HP maupun desktop, dilengkapi filter topik/waktu dan tombol aksi cepat **"Tandai Sudah Dievaluasi"**.
+---
 
 ## 🗺️ Alur Sistem (Flowchart)
 
 ```mermaid
 flowchart TD
-    Start(["Buka Aplikasi KANSPIRA (index.html)"]) --> Menu{"Pilih Menu / Tujuan"}
+    Start(["Buka Aplikasi KANSPIRA (index.html)"]) --> Maint{"MAINTENANCE_MODE = true?"}
+    Maint -->|"Ya"| MaintPage["Halaman Pemeliharaan (maintenance.html)"]
+    Maint -->|"Tidak"| Net{"Ada Koneksi Internet?"}
+    Net -->|"Tidak"| OfflineUI["Layar OFFLINE.EXE (Coba Lagi / Beranda)"]
+    Net -->|"Ya"| Menu{"Pilih Tujuan"}
 
     Menu -->|"Isi Aspirasi (Siswa)"| Asp["Halaman Aspirasi (aspirasi.html)"]
-    Asp --> Cooldown{"Cooldown 30 Detik Aktif?"}
-    Cooldown -->|"Ya"| Wait["Tampilkan Hitung Mundur Jeda"]
-    Cooldown -->|"Tidak"| Step1["Langkah 1: Pilih Jurusan & Kategori Favorit"]
+    Asp --> Draft["Muat Draf Tersimpan & Cek Cooldown 30 Detik"]
+    Draft --> Step1["Langkah 1: Pilih 7 Jurusan & Kategori Favorit"]
     Step1 --> Step2["Langkah 2: Rating Ekspresi 4 Indikator"]
     Step2 --> Step3["Langkah 3: Waktu, Keluhan, Usulan Menu & Mode Anonim"]
-    Step3 --> Save[("Simpan ke localStorage & Aktifkan Cooldown")]
+    Step3 --> Save[("Kirim ke Google Sheets + Simpan Lokal + Reset Draf")]
     Save --> Success(["Layar Konfirmasi Sukses"])
 
-    Menu -->|"Sidebar -> Dashboard Guru"| PinGate["Gerbang PIN 4 Digit"]
-    PinGate --> CheckPin{"PIN Benar (2020)?"}
-    CheckPin -->|"Salah"| PinErr["Pesan Error & Ulangi Input"]
+    Menu -->|"Dashboard Guru"| PinGate["Gerbang PIN 4 Digit (Default: 2020)"]
+    PinGate --> CheckPin{"PIN Benar?"}
+    CheckPin -->|"Salah"| PinErr["Pesan Error & Ulangi"]
     PinErr --> PinGate
     CheckPin -->|"Benar"| Dash["Dashboard Evaluasi Guru"]
-    Dash --> Analytics["KPI, Skor Indikator, Rekomendasi Otomatis & Peta Selera"]
-    Dash --> Feed["Feed Aspirasi: Filter, Tandai Dievaluasi & Ekspor CSV"]
+    Dash --> Sync["Tarik Data Aktif & Arsip dari Google Sheets"]
+    Sync --> Analytics["KPI, Diagram Batang 1 Tahun, Rekomendasi & Peta Selera"]
+    Sync --> Feed["Feed Aspirasi: Filter Periode, Verifikasi & Ekspor CSV"]
 
-    Menu -->|"FAQ / Learn More"| Faq["Halaman FAQ (faq.html)"]
-    Menu -->|"About"| About["Halaman About & Versi (about.html)"]
+    Menu -->|"FAQ"| Faq["Halaman FAQ (faq.html)"]
+    Menu -->|"Tentang"| About["Halaman Tentang & Versi (about.html)"]
 ```
 
-## 🚀 Cara Menggunakan & Menjalankan
+---
+
+## 📂 Struktur Proyek
+
+```text
+evaluasi-kantin-smkn20/
+├── index.html              # Beranda & Dashboard Evaluasi Guru
+├── aspirasi.html           # Halaman Wizard 3 Langkah Aspirasi Siswa
+├── faq.html                # Halaman FAQ
+├── about.html              # Halaman Tentang & Versi Aplikasi
+├── offline.html            # Halaman fallback saat offline
+├── maintenance.html        # Halaman mode pemeliharaan
+├── app.js                  # Logika utama, sinkronisasi Google Sheets, analitik & PWA
+├── style.css               # Entry point CSS (@import modul)
+├── css/
+│   ├── base.css            # Variabel, reset, header & sidebar
+│   ├── home.css            # Hero, ilustrasi SVG, 4 kartu langkah, marquee & footer
+│   ├── aspirasi.css        # Gaya wizard 3 langkah & kartu sukses
+│   ├── dashboard.css       # Gaya PIN gate, diagram batang, KPI & feed guru
+│   ├── pages.css           # Gaya FAQ, Tentang, Offline/Maintenance & Dynamic Island toast
+│   └── responsive.css      # Media queries mobile, tablet & desktop
+├── manifest.json           # Konfigurasi PWA
+├── sw.js                   # Service Worker (offline cache & network-first app.js)
+├── icons/                  # Ikon PWA (icon.svg, icon-192.png, icon-512.png)
+├── google-apps-script.gs   # Script backend Google Sheets (diabaikan oleh .gitignore)
+└── .gitignore              # Mengabaikan google-apps-script.gs dari repositori
+```
+
+---
+
+## 🚀 Cara Menjalankan & Menghubungkan Database
 
 ### A. Menjalankan Secara Lokal
+1. Jalankan *local server* di folder proyek agar Service Worker dan navigasi berjalan normal:
+   ```powershell
+   python -m http.server 8080
+   ```
+2. Buka `http://localhost:8080` di peramban modern.
+3. **Untuk Guru:** Klik **Dashboard Guru** di *navbar* / *sidebar* dan masukkan PIN **`2020`**.
 
-1. Simpan kode sumber aplikasi web ke dalam struktur proyek (`index.html`, `style.css`, `app.js`, serta `manifest.json` untuk dukungan PWA).
+### B. Menghubungkan Google Sheets (Sinkronisasi Lintas Perangkat)
+1. Buat Google Spreadsheet baru → buka **Ekstensi → Apps Script**.
+2. Tempel isi `google-apps-script.gs`, simpan, lalu **Deploy → New deployment → Web app** (*Execute as:* **Me**, *Who has access:* **Anyone**).
+3. Tempel URL `/exec` ke konstanta `GAS_WEB_APP_URL` di `app.js`.
 
-2. Buka aplikasi menggunakan peramban web modern (*Google Chrome, Microsoft Edge, Mozilla Firefox, atau Safari*).
+### C. Publikasi & Pengemasan `.APK`
+1. *Push* proyek ke **GitHub** dan aktifkan **GitHub Pages** (atau **Vercel** / **Netlify**).
+2. Masukkan URL publik `https://...` tersebut ke **PWABuilder.com** → pilih **Android** untuk menghasilkan file `.APK`.
 
-3. **Untuk Siswa:** Langsung ikuti 3 langkah pengisian pada tab **Ruang Aspirasi Siswa** dan klik tombol kirim.
-
-4. **Untuk Guru & Pembina:** Klik tab **Dashboard Evaluasi Guru**, masukkan PIN **`2020`**, lalu tinjau hasil analitik dan tindak lanjuti kartu aspirasi siswa.
-
-### B. Publikasi ke Link Online & Pengemasan `.APK`
-
-1. Unggah folder proyek (misalnya `evaluasi-kantin-smkn20`) ke repositori **GitHub** dan aktifkan **GitHub Pages**, **Vercel**, atau **Netlify** untuk mendapatkan satu link publik (berfungsi otomatis di tampilan *mobile* maupun *desktop*).
-
-2. Untuk membuat versi aplikasi Android (`.apk`), masukkan URL publik tersebut ke layanan **PWABuilder.com** guna menghasilkan paket instalasi Android siap pakai.
+---
 
 ## 🛠️ Teknologi yang Digunakan
 
-* **HTML5:** Struktur semantik aplikasi dan alur *multi-step wizard*.
-
-* **CSS3 (Custom Properties, Flexbox, & Grid):** Desain antarmuka *mobile-first* berbasis kartu (*card-based UI*) yang responsif untuk ponsel dan desktop.
-
-* **Vanilla JavaScript (ES6+):** Manajemen *state* langkah pengisian, kalkulasi indeks kepuasan, generator rekomendasi otomatis berbasis kondisi nyata, dan filter *feed* aspirasi.
-
-* **Web Storage API (`localStorage`) & PWA Manifest:** Penyimpanan data survei secara lokal dan dukungan instalasi aplikasi di perangkat mobile.
-
-## 📝 Catatan Pengembangan Lanjutan
-
-Saat ini data tersimpan pada penyimpanan lokal peramban (`localStorage`) sehingga ideal untuk simulasi, presentasi proyek jurusan **RPL**, atau penggunaan pada satu perangkat stan survei di kantin sekolah. Untuk sinkronisasi data *real-time* antarperangkat (dari HP siswa langsung ke HP/laptop guru), aplikasi dapat dihubungkan dengan backend **Google Apps Script (Google Sheets)**, **Firebase**, atau **PHP/MySQL**.
+* **HTML5:** Struktur semantik multi-halaman dan alur *3-step wizard*.
+* **CSS3 Modular (Custom Properties, Flexbox, & Grid):** Desain *Neo-Brutalism mobile-first* yang dipecah rapi dalam folder `css/`.
+* **Vanilla JavaScript (ES6+):** Manajemen *state*, *auto-save draft*, kalkulasi indeks kepuasan, diagram batang 12 bulan, arsip 30 hari, ekspor CSV Excel, dan deteksi offline.
+* **Google Apps Script + Google Sheets:** Backend *serverless* gratis untuk sinkronisasi data siswa dan status verifikasi guru lintas perangkat.
+* **PWA (`manifest.json` & `sw.js`):** Dukungan instalasi di *mobile*/*desktop* dan kesiapan pengemasan `.APK`.

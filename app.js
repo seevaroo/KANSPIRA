@@ -1654,7 +1654,167 @@
     }
   }
 
-  // ==================== OFFLINE & MAINTENANCE ====================
+  // ==================== OFFLINE, MAINTENANCE & CONTROL PANEL ====================
+  async function checkCloudMaintenance() {
+    const path = window.location.pathname;
+    if (path.endsWith('admin.html')) return;
+    const url = getGasUrl();
+    if (!url || !navigator.onLine) return;
+
+    try {
+      const resp = await fetch(`${url}?action=config&t=${Date.now()}`, { method: 'GET' });
+      const json = await resp.json();
+      if (!json || !json.ok) return;
+
+      const isMaint = Boolean(json.maintenance) || MAINTENANCE_MODE;
+      if (isMaint && !path.endsWith('maintenance.html')) {
+        window.location.replace('./maintenance.html');
+      } else if (!isMaint && path.endsWith('maintenance.html')) {
+        window.location.replace('./index.html');
+      }
+    } catch {
+      // Ignore network errors silently
+    }
+  }
+
+  function initAdminControlPanel() {
+    const pinGate = document.getElementById('adminPinGate');
+    const content = document.getElementById('adminControlContent');
+    if (!pinGate || !content) return;
+
+    const ADMIN_KEY = 'kanspira_admin_unlocked';
+    let adminPin = '';
+
+    const verEl = document.getElementById('adminVersionText');
+    if (verEl) verEl.textContent = `v${APP_VERSION} (Neo-Brutalism Edition)`;
+
+    const renderAdminState = () => {
+      const unlocked = sessionStorage.getItem(ADMIN_KEY) === '1';
+      pinGate.classList.toggle('hidden', unlocked);
+      content.classList.toggle('hidden', !unlocked);
+      if (unlocked) {
+        loadAdminMaintStatus();
+      } else {
+        adminPin = '';
+        document.querySelectorAll('#adminPinDots .pin-dot').forEach((d) => d.classList.remove('filled'));
+        document.getElementById('adminPinError').textContent = '';
+      }
+    };
+
+    const loadAdminMaintStatus = async () => {
+      const toggle = document.getElementById('adminMaintToggle');
+      const statusText = document.getElementById('adminMaintStatusText');
+      const liveBadge = document.getElementById('adminLiveStatusBadge');
+      const url = getGasUrl();
+      if (!url) {
+        statusText.textContent = 'URL Google Apps Script belum diisi di app.js';
+        liveBadge.textContent = '💾 Mode Lokal';
+        return;
+      }
+      try {
+        const resp = await fetch(`${url}?action=adminStats&t=${Date.now()}`);
+        const json = await resp.json();
+        const isMaint = Boolean(json?.maintenance);
+        toggle.checked = isMaint;
+        statusText.textContent = isMaint
+          ? 'Aktif — Pengunjung diarahkan ke maintenance.html'
+          : 'Nonaktif — Aplikasi berjalan normal';
+        liveBadge.textContent = isMaint ? '🛠️ MAINTENANCE' : '🟢 NORMAL';
+
+        document.getElementById('adminStatTotalAsp').textContent = String(json?.totalAspirations ?? 0);
+        document.getElementById('adminStatVerified').textContent = String(json?.verifiedAspirations ?? 0);
+        document.getElementById('adminStatTotalVisits').textContent = String(json?.visits?.totalVisits ?? 0);
+        document.getElementById('adminStatTodayVisits').textContent = String(json?.visits?.todayVisits ?? 0);
+
+        const chartEl = document.getElementById('adminVisitChart');
+        const daily = json?.visits?.daily || [];
+        if (chartEl && daily.length > 0) {
+          const maxCount = Math.max(1, ...daily.map((d) => d.count));
+          chartEl.innerHTML = daily
+            .map((d) => {
+              const pct = d.count > 0 ? Math.max(8, Math.round((d.count / maxCount) * 100)) : 0;
+              return `
+                <div class="mbar-col" style="cursor:default;">
+                  <span class="mbar-val">${d.count}</span>
+                  <span class="mbar-track">
+                    <span class="mbar-fill ${d.count > 0 ? 'fill-green' : 'fill-empty'}" style="height:${pct}%;"></span>
+                  </span>
+                  <span class="mbar-lbl">${escapeHtml(d.label)}</span>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      } catch {
+        statusText.textContent = 'Gagal memuat status dari server';
+      }
+    };
+
+    const handleAdminKey = (key) => {
+      const errEl = document.getElementById('adminPinError');
+      const dotsEl = document.getElementById('adminPinDots');
+      errEl.textContent = '';
+      if (key === 'clear') {
+        adminPin = '';
+      } else if (key === 'back') {
+        adminPin = adminPin.slice(0, -1);
+      } else if (/^\d$/.test(key) && adminPin.length < 4) {
+        adminPin += key;
+      }
+      document.querySelectorAll('#adminPinDots .pin-dot').forEach((d, idx) => {
+        d.classList.toggle('filled', idx < adminPin.length);
+      });
+      if (adminPin.length === 4) {
+        if (adminPin === TEACHER_PIN) {
+          sessionStorage.setItem(ADMIN_KEY, '1');
+          showToast('Control Panel terbuka ✓', 'success');
+          renderAdminState();
+        } else {
+          errEl.textContent = 'PIN salah. Coba lagi (Default: 2020).';
+          dotsEl.classList.remove('shake');
+          void dotsEl.offsetWidth;
+          dotsEl.classList.add('shake');
+          setTimeout(() => {
+            adminPin = '';
+            document.querySelectorAll('#adminPinDots .pin-dot').forEach((d) => d.classList.remove('filled'));
+          }, 320);
+        }
+      }
+    };
+
+    document.getElementById('adminKeypad')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-admin-key]');
+      if (btn) handleAdminKey(btn.dataset.adminKey);
+    });
+
+    document.getElementById('adminLockBtn')?.addEventListener('click', () => {
+      sessionStorage.removeItem(ADMIN_KEY);
+      renderAdminState();
+      showToast('Control Panel dikunci 🔒');
+    });
+
+    document.getElementById('adminMaintToggle')?.addEventListener('change', async (e) => {
+      const nextVal = e.target.checked;
+      const statusText = document.getElementById('adminMaintStatusText');
+      const liveBadge = document.getElementById('adminLiveStatusBadge');
+      statusText.textContent = 'Menyimpan ke server... ⏳';
+      const res = await syncPostToCloud({ action: 'setMaintenance', maintenance: nextVal });
+      if (res && (res.ok || res.opaque)) {
+        statusText.textContent = nextVal
+          ? 'Aktif — Pengunjung diarahkan ke maintenance.html'
+          : 'Nonaktif — Aplikasi berjalan normal';
+        liveBadge.textContent = nextVal ? '🛠️ MAINTENANCE' : '🟢 NORMAL';
+        showToast(nextVal ? 'Mode Maintenance AKTIF 🛠️' : 'Aplikasi NORMAL kembali 🟢', 'success');
+      } else {
+        e.target.checked = !nextVal;
+        statusText.textContent = 'Gagal menyimpan perubahan';
+        showToast('Gagal mengubah status server', 'error');
+      }
+    });
+
+    renderAdminState();
+  }
+
   function ensureOfflineOverlay() {
     let overlay = document.getElementById('offlineOverlay');
     if (overlay) return overlay;
@@ -1756,14 +1916,26 @@
     }
   }
 
+  function trackAppVisit() {
+    const path = window.location.pathname;
+    if (path.endsWith('admin.html') || path.endsWith('maintenance.html') || path.endsWith('offline.html')) return;
+    if (sessionStorage.getItem('kanspira_visit_logged') === '1') return;
+    if (!getGasUrl() || !navigator.onLine) return;
+    sessionStorage.setItem('kanspira_visit_logged', '1');
+    syncPostToCloud({ action: 'trackVisit' });
+  }
+
   // ==================== INIT ====================
   function init() {
-    if (MAINTENANCE_MODE && !window.location.pathname.endsWith('maintenance.html')) {
+    if (MAINTENANCE_MODE && !window.location.pathname.endsWith('maintenance.html') && !window.location.pathname.endsWith('admin.html')) {
       window.location.replace('./maintenance.html');
       return;
     }
 
     initOfflineMonitor();
+    initAdminControlPanel();
+    checkCloudMaintenance();
+    trackAppVisit();
 
     const verBadge = document.getElementById('aboutVersionBadge');
     const verBuild = document.getElementById('aboutBuildVersion');

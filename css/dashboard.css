@@ -276,7 +276,12 @@
 
 .monthly-trend-panel {
   margin-bottom: 22px;
+}
+
+.chart-scroll-wrap {
+  width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .monthly-bar-chart {
@@ -294,6 +299,21 @@
     transparent 26px
   );
   background-position: 0 28px;
+}
+
+.monthly-bar-chart.visit-bar-chart {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-width: 0;
+  width: 100%;
+}
+
+.visit-bar-chart .mbar-track {
+  padding: 0 4px;
+}
+
+.visit-bar-chart .mbar-lbl {
+  font-size: 0.68rem;
+  padding: 2px 2px;
 }
 
 .mbar-col {

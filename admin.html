@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fffdf5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="KANSPIRA Admin">
+  <title>Control Panel — KANSPIRA SMKN 20 Jakarta</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="./index.html" class="brand-link" aria-label="KANSPIRA - kembali ke Beranda">
+        <img src="./icons/icon.svg" alt="Logo KANSPIRA" class="brand-logo" width="40" height="40">
+        <div class="brand-text">
+          <span class="brand-title">KANSPIRA</span>
+          <span class="brand-sub">Control Panel Admin</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="./index.html" class="hdr-btn hdr-btn-yellow">Buka Web</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="subpage-wrap">
+      <!-- PIN Gate -->
+      <div id="adminPinGate" class="pin-gate">
+        <div class="pin-card">
+          <div class="window-bar window-bar-blue" aria-hidden="true">
+            <div class="window-dots">
+              <span class="w-dot w-yellow"></span>
+              <span class="w-dot w-pink"></span>
+              <span class="w-dot w-mint"></span>
+            </div>
+            <span class="window-title" style="color:#fff;">CONTROL_LOCK.EXE</span>
+          </div>
+          <div class="pin-card-body">
+            <div class="pin-lock-icon" aria-hidden="true">🎛️</div>
+            <h2>KANSPIRA Control Panel</h2>
+            <p class="pin-subtitle">Masukkan PIN Admin 4 digit untuk mengontrol Mode Maintenance dari HP tanpa laptop.</p>
+            <div id="adminPinDots" class="pin-dots" aria-label="Indikator PIN">
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+            </div>
+            <p id="adminPinError" class="pin-error" role="alert"></p>
+            <div class="keypad" id="adminKeypad" role="group" aria-label="Keypad PIN">
+              <button type="button" class="key-btn" data-admin-key="1">1</button>
+              <button type="button" class="key-btn" data-admin-key="2">2</button>
+              <button type="button" class="key-btn" data-admin-key="3">3</button>
+              <button type="button" class="key-btn" data-admin-key="4">4</button>
+              <button type="button" class="key-btn" data-admin-key="5">5</button>
+              <button type="button" class="key-btn" data-admin-key="6">6</button>
+              <button type="button" class="key-btn" data-admin-key="7">7</button>
+              <button type="button" class="key-btn" data-admin-key="8">8</button>
+              <button type="button" class="key-btn" data-admin-key="9">9</button>
+              <button type="button" class="key-btn key-action" data-admin-key="clear">C</button>
+              <button type="button" class="key-btn" data-admin-key="0">0</button>
+              <button type="button" class="key-btn key-action" data-admin-key="back">⌫</button>
+            </div>
+            <p class="pin-hint">PIN Default: <strong>2020</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unlocked Control Panel -->
+      <div id="adminControlContent" class="wizard-card hidden">
+        <div class="window-bar window-bar-blue" aria-hidden="true">
+          <div class="window-dots">
+            <span class="w-dot w-yellow"></span>
+            <span class="w-dot w-pink"></span>
+            <span class="w-dot w-mint"></span>
+          </div>
+          <span class="window-title" style="color:#fff;">CONTROL_PANEL.EXE</span>
+        </div>
+
+        <div class="subpage-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+            <div>
+              <h1 class="subpage-title" style="margin-bottom:2px;">Kontrol Aplikasi</h1>
+              <p style="font-size:0.84rem;color:var(--text-secondary);font-weight:600;">Perubahan langsung berlaku di Web &amp; .APK tanpa push GitHub.</p>
+            </div>
+            <button type="button" id="adminLockBtn" class="btn-lock">🔒 Kunci</button>
+          </div>
+
+          <div class="anon-box" style="background:var(--surface-soft);margin-bottom:16px;">
+            <div class="anon-info">
+              <span class="anon-title">🛠️ Mode Maintenance</span>
+              <span id="adminMaintStatusText" class="anon-desc">Memeriksa status server...</span>
+            </div>
+            <label class="switch" aria-label="Aktifkan Mode Maintenance">
+              <input type="checkbox" id="adminMaintToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="about-meta-list" style="margin-bottom:18px;">
+            <div class="about-meta-item">
+              <span>📡 Status Web / .APK</span>
+              <strong id="adminLiveStatusBadge">Memuat...</strong>
+            </div>
+            <div class="about-meta-item">
+              <span>⚙️ Versi Aplikasi</span>
+              <strong id="adminVersionText">v1.1.0</strong>
+            </div>
+          </div>
+
+          <!-- Ringkasan Suara & Pemakaian -->
+          <div class="mini-stat-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:18px;">
+            <div class="mini-stat-box" style="background:var(--blue-soft);">
+              <span id="adminStatTotalAsp" class="mini-stat-val">-</span>
+              <span class="mini-stat-lbl">Total Suara Masuk</span>
+            </div>
+            <div class="mini-stat-box" style="background:var(--mint-soft);">
+              <span id="adminStatVerified" class="mini-stat-val">-</span>
+              <span class="mini-stat-lbl">Sudah Terverifikasi</span>
+            </div>
+            <div class="mini-stat-box" style="background:var(--yellow);">
+              <span id="adminStatTotalVisits" class="mini-stat-val">-</span>
+              <span class="mini-stat-lbl">Total Dibuka (Web/APK)</span>
+            </div>
+            <div class="mini-stat-box" style="background:var(--pink-soft);">
+              <span id="adminStatTodayVisits" class="mini-stat-val">-</span>
+              <span class="mini-stat-lbl">Dibuka Hari Ini</span>
+            </div>
+          </div>
+
+          <!-- Diagram Batang Pemakaian Web / APK (7 Hari Terakhir) -->
+          <div class="panel-card" style="margin-bottom:18px;box-shadow:var(--shadow-sm);padding:14px;">
+            <div class="panel-head" style="margin-bottom:10px;padding-bottom:8px;">
+              <h3 style="font-size:0.92rem;">📈 Diagram Batang Pemakaian (7 Hari)</h3>
+              <span class="panel-tag">WIB</span>
+            </div>
+            <div class="chart-scroll-wrap">
+              <div id="adminVisitChart" class="monthly-bar-chart visit-bar-chart">
+                <!-- Rendered by app.js -->
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="./index.html#guru" class="btn-primary" style="text-decoration:none;margin-left:0;flex:1;">
+              📊 Dashboard Guru
+            </a>
+            <a href="./maintenance.html" class="btn-secondary" style="text-decoration:none;flex:1;">
+              👀 Lihat Halaman Maintenance
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
