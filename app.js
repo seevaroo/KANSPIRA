@@ -1713,7 +1713,9 @@
       }
       try {
         const resp = await fetch(`${url}?action=adminStats&t=${Date.now()}`);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const json = await resp.json();
+        if (!json || !json.ok) throw new Error(json?.error || 'Server error');
         const isMaint = Boolean(json?.maintenance);
         toggle.checked = isMaint;
         statusText.textContent = isMaint
@@ -1746,7 +1748,8 @@
             .join('');
         }
       } catch {
-        statusText.textContent = 'Gagal memuat status dari server';
+        liveBadge.textContent = '🔴 ERROR (Server Bermasalah)';
+        statusText.textContent = 'Gagal terhubung ke server — coba lagi atau aktifkan Maintenance';
       }
     };
 

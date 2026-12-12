@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kantin-smkn20-v43';
+const CACHE_NAME = 'kantin-smkn20-v44';
 const APP_SHELL = [
   './',
   './index.html',
