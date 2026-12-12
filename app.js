@@ -1969,8 +1969,9 @@
           panel.classList.toggle('mobile-tab-active', panel.dataset.dashTab === savedMobileTab);
         });
       }
-      if (window.location.hash === '#guru') {
-        switchTab('teacher');
+      if (document.getElementById('teacherView')) {
+        currentTab = 'teacher';
+        checkTeacherAuth();
       }
     }
     registerServiceWorker();

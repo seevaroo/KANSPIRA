@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fffdf5">
+  <meta name="description" content="Dashboard Evaluasi Guru & Pembina Kantin SMK Negeri 20 Jakarta — KANSPIRA.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KANSPIRA Guru">
+  <title>Dashboard Guru — KANSPIRA SMKN 20 Jakarta</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="./index.html" class="brand-link" aria-label="KANSPIRA - kembali ke Beranda">
+        <img src="./icons/icon.svg" alt="Logo KANSPIRA" class="brand-logo" width="40" height="40">
+        <div class="brand-text">
+          <span class="brand-title">KANSPIRA</span>
+          <span class="brand-sub">Dashboard Guru &amp; Pembina</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="./index.html" class="hdr-btn hdr-btn-yellow">Buka Web</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main app-main-full">
+    <section id="teacherView" class="view-section active teacher-container" aria-label="Dashboard Evaluasi Guru">
+      <!-- PIN Gate -->
+      <div id="pinGate" class="pin-gate">
+        <div class="pin-card">
+          <div class="window-bar window-bar-blue" aria-hidden="true">
+            <div class="window-dots">
+              <span class="w-dot w-yellow"></span>
+              <span class="w-dot w-pink"></span>
+              <span class="w-dot w-mint"></span>
+            </div>
+            <span class="window-title" style="color:#fff;">ADMIN_LOCK.EXE</span>
+          </div>
+          <div class="pin-card-body">
+          <div class="pin-lock-icon" aria-hidden="true">🔐</div>
+          <h2>Dashboard Guru &amp; Pembina</h2>
+          <p class="pin-subtitle">Masukkan PIN 4 digit untuk melihat analitik kepuasan kantin &amp; menindaklanjuti aspirasi siswa.</p>
+
+          <div id="pinDots" class="pin-dots" aria-label="Indikator PIN">
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+          </div>
+
+          <p id="pinError" class="pin-error" role="alert"></p>
+
+          <div class="keypad" role="group" aria-label="Keypad PIN">
+            <button type="button" class="key-btn" data-key="1">1</button>
+            <button type="button" class="key-btn" data-key="2">2</button>
+            <button type="button" class="key-btn" data-key="3">3</button>
+            <button type="button" class="key-btn" data-key="4">4</button>
+            <button type="button" class="key-btn" data-key="5">5</button>
+            <button type="button" class="key-btn" data-key="6">6</button>
+            <button type="button" class="key-btn" data-key="7">7</button>
+            <button type="button" class="key-btn" data-key="8">8</button>
+            <button type="button" class="key-btn" data-key="9">9</button>
+            <button type="button" class="key-btn key-action" data-key="clear" aria-label="Hapus semua">C</button>
+            <button type="button" class="key-btn" data-key="0">0</button>
+            <button type="button" class="key-btn key-action" data-key="back" aria-label="Hapus satu digit">⌫</button>
+          </div>
+
+          <p class="pin-hint">PIN Default Pembina: <strong>2020</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unlocked Dashboard Content -->
+      <div id="dashboardContent" class="dashboard-content hidden">
+        <div class="dash-header">
+          <div>
+            <div class="dash-title-row">
+              <h1>Dashboard Evaluasi Kantin</h1>
+              <span class="live-badge"><span class="pulse-dot"></span> Real-time</span>
+              <span id="syncStatusBadge" class="live-badge" style="background:var(--yellow);">💾 Lokal</span>
+            </div>
+            <p class="dash-sub">Pemetaan selera, indeks kepuasan, &amp; rekomendasi tindakan nyata SMKN 20 Jakarta.</p>
+          </div>
+          <div class="dash-actions">
+            <button type="button" id="refreshDashBtn" class="btn-outline" title="Muat ulang data terbaru">
+              🔄 Refresh
+            </button>
+            <button type="button" id="exportCsvBtn" class="btn-outline" title="Unduh rekap data CSV">
+              📥 Ekspor CSV
+            </button>
+            <button type="button" id="clearDataBtn" class="btn-outline" title="Kosongkan semua data aspirasi">
+              🗑️ Kosongkan Data
+            </button>
+            <button type="button" id="lockDashBtn" class="btn-lock" title="Kunci kembali dashboard">
+              🔒 Kunci
+            </button>
+          </div>
+        </div>
+
+        <!-- Period & Archive Filter Bar -->
+        <div id="periodFilterBar" class="period-bar">
+          <div class="period-bar-info">
+            <strong>📅 Periode &amp; Arsip Data</strong>
+            <span id="archiveStatusNote" class="archive-note">Menampilkan data aktif 30 hari terakhir (lebih dari 30 hari otomatis masuk arsip).</span>
+          </div>
+          <div class="period-controls">
+            <select id="periodModeSelect" class="modern-select" aria-label="Mode Periode">
+              <option value="active30">Aktif (30 Hari Terakhir)</option>
+              <option value="month">Cari Arsip per Bulan</option>
+              <option value="year">Rekap 1 Tahun Penuh</option>
+            </select>
+            <select id="periodYearSelect" class="modern-select" aria-label="Pilih Tahun"></select>
+            <select id="periodMonthSelect" class="modern-select hidden" aria-label="Pilih Bulan">
+              <option value="0">Januari</option>
+              <option value="1">Februari</option>
+              <option value="2">Maret</option>
+              <option value="3">April</option>
+              <option value="4">Mei</option>
+              <option value="5">Juni</option>
+              <option value="6">Juli</option>
+              <option value="7">Agustus</option>
+              <option value="8">September</option>
+              <option value="9">Oktober</option>
+              <option value="10">November</option>
+              <option value="11">Desember</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Mobile Dashboard Section Tabs (< 768px) -->
+        <div id="dashMobileTabs" class="dash-mobile-tabs" role="tablist" aria-label="Bagian Dashboard">
+          <button type="button" class="dash-tab-btn active" data-dash-tab-btn="summary" aria-selected="true">📊 Ringkasan</button>
+          <button type="button" class="dash-tab-btn" data-dash-tab-btn="feed" aria-selected="false">💬 Aspirasi</button>
+          <button type="button" class="dash-tab-btn" data-dash-tab-btn="recs" aria-selected="false">💡 Saran</button>
+          <button type="button" class="dash-tab-btn" data-dash-tab-btn="taste" aria-selected="false">🍽️ Selera</button>
+        </div>
+
+        <!-- KPI Summary Grid -->
+        <div id="kpiGrid" class="kpi-grid mobile-tab-active" data-dash-tab="summary"></div>
+
+        <!-- Monthly Satisfaction Index Bar Chart (1 Tahun) -->
+        <article id="monthlyTrendPanel" class="panel-card monthly-trend-panel mobile-tab-active" data-dash-tab="summary">
+          <div class="panel-head">
+            <h3>📊 Diagram Batang Indeks Kepuasan (<span id="chartYearLabel">2026</span>)</h3>
+            <span class="panel-tag">Skala 0.00 – 5.00</span>
+          </div>
+          <div class="chart-scroll-wrap">
+            <div id="monthlyBarChart" class="monthly-bar-chart"></div>
+          </div>
+        </article>
+
+        <!-- Analytics Two-Column Grid -->
+        <div class="analytics-grid">
+          <div class="analytics-col">
+            <article class="panel-card mobile-tab-active" data-dash-tab="summary">
+              <div class="panel-head">
+                <h3>📈 Skor 4 Indikator Utama</h3>
+                <span class="panel-tag">Skala 1–5</span>
+              </div>
+              <div id="indicatorBars" class="indicator-bars"></div>
+            </article>
+
+            <article class="panel-card" data-dash-tab="recs">
+              <div class="panel-head">
+                <h3>💡 Rekomendasi Evaluasi Otomatis</h3>
+                <span class="panel-tag">Berbasis Masalah Nyata</span>
+              </div>
+              <div id="recommendationsList" class="recommendations-list"></div>
+            </article>
+          </div>
+
+          <div class="analytics-col">
+            <article class="panel-card" data-dash-tab="taste">
+              <div class="panel-head">
+                <h3>🍽️ Peta Selera Makanan Siswa</h3>
+                <span class="panel-tag">Kategori Favorit</span>
+              </div>
+              <div id="tasteChart" class="taste-chart"></div>
+            </article>
+
+            <article class="panel-card" data-dash-tab="taste">
+              <div class="panel-head">
+                <h3>🔥 Menu Permintaan Terbanyak</h3>
+                <span class="panel-tag">Usulan Siswa</span>
+              </div>
+              <div id="topMenusList" class="top-menus-list"></div>
+            </article>
+
+            <article class="panel-card" data-dash-tab="taste">
+              <div class="panel-head">
+                <h3>⏰ Kepadatan Waktu &amp; Partisipasi Jurusan</h3>
+                <span class="panel-tag">Peak Hour</span>
+              </div>
+              <div id="peakAndMajors" class="peak-majors"></div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Feed Tindak Lanjut Aspirasi -->
+        <section class="feed-section" data-dash-tab="feed" aria-labelledby="feedTitle">
+          <div class="feed-header">
+            <div>
+              <h2 id="feedTitle">💬 Feed Tindak Lanjut Aspirasi</h2>
+              <p>Tinjau masukan siswa dalam tampilan kartu ulasan dan tandai yang sudah ditindaklanjuti.</p>
+            </div>
+            <div class="feed-controls">
+              <div class="filter-pills" id="statusFilterGroup" role="group" aria-label="Filter Status Evaluasi">
+                <button type="button" class="filter-pill active" data-status="all">Semua</button>
+                <button type="button" class="filter-pill" data-status="pending">Belum Dievaluasi</button>
+                <button type="button" class="filter-pill" data-status="done">Sudah Dievaluasi</button>
+              </div>
+              <div class="filter-selects">
+                <select id="timeFilter" class="modern-select" aria-label="Filter Waktu Kejadian">
+                  <option value="all">Semua Waktu</option>
+                  <option value="Istirahat 1">Istirahat 1</option>
+                  <option value="Istirahat 2">Istirahat 2</option>
+                  <option value="Jam Pulang">Jam Pulang</option>
+                </select>
+                <select id="topicFilter" class="modern-select" aria-label="Filter Keluhan atau Topik">
+                  <option value="all">Semua Keluhan</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="aspirationsFeed" class="feed-grid"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
