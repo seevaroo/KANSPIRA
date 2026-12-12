@@ -1189,7 +1189,7 @@
               <div class="review-author">
                 <span class="jurusan-badge">${escapeHtml(item.major)}</span>
                 <span class="time-badge">${escapeHtml(item.time)}</span>
-                <span class="author-name">${escapeHtml(item.authorName || 'Anonim')}</span>
+                <span class="author-name selectable-text">${escapeHtml(item.authorName || 'Anonim')}</span>
               </div>
               <span class="review-score-badge ${st.pillClass}">
                 ${getEmojiForScore(avg)} ${avg.toFixed(1)}
@@ -1203,15 +1203,15 @@
               <span class="mini-score-tag">⚡ Layanan: ${item.ratings.service}/5</span>
             </div>
 
-            ${chipsHtml ? `<div class="review-chips">${chipsHtml}</div>` : ''}
+            ${chipsHtml ? `<div class="review-chips selectable-text">${chipsHtml}</div>` : ''}
 
             ${
               item.menuSuggestion
-                ? `<div class="review-menu-req"><strong>Usulan Menu:</strong> ${escapeHtml(item.menuSuggestion)}</div>`
+                ? `<div class="review-menu-req selectable-text"><strong>Usulan Menu:</strong> ${escapeHtml(item.menuSuggestion)}</div>`
                 : ''
             }
 
-            ${item.notes ? `<p class="review-note">"${escapeHtml(item.notes)}"</p>` : ''}
+            ${item.notes ? `<p class="review-note selectable-text">"${escapeHtml(item.notes)}"</p>` : ''}
 
             <div class="review-footer">
               <span class="review-date">${formatRelativeTime(item.createdAt)}</span>
