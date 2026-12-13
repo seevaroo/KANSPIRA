@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "KANSPIRA — Evaluasi & Aspirasi Kantin SMKN 20 Jakarta",
+  "name": "KANSPIRA — Evaluasi & Aspirasi Kantin",
   "short_name": "KANSPIRA",
-  "description": "Ruang aspirasi siswa bebas hambatan dan dashboard evaluasi real-time untuk kantin SMK Negeri 20 Jakarta.",
+  "description": "Ruang aspirasi siswa bebas hambatan dan dashboard evaluasi real-time untuk kantin.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

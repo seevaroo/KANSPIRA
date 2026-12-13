@@ -2,7 +2,7 @@
   "id": "./guru.html",
   "name": "KANSPIRA — Dashboard Guru",
   "short_name": "KANSPIRA Guru",
-  "description": "Dashboard Evaluasi Kantin SMK Negeri 20 Jakarta untuk Guru & Pembina.",
+  "description": "Dashboard Evaluasi Kantin untuk Guru & Pembina.",
   "start_url": "./guru.html",
   "scope": "./guru.html",
   "display": "standalone",

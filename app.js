@@ -1251,7 +1251,7 @@
     const toRow = (cols) => cols.map(escapeCsv).join(';');
 
     const reportMeta = [
-      toRow(['LAPORAN EVALUASI & ASPIRASI KANTIN — SMK NEGERI 20 JAKARTA']),
+      toRow(['LAPORAN EVALUASI & ASPIRASI KANTIN']),
       toRow([
         'Periode Laporan',
         getPeriodLabel(),

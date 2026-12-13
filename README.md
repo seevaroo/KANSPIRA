@@ -1,6 +1,6 @@
-# 🏫 KANSPIRA — Sistem Evaluasi & Aspirasi Kantin SMK Negeri 20 Jakarta
+# 🏫 KANSPIRA — Kantin Aspirasi Siswa
 
-Aplikasi web interaktif & **Progressive Web App (PWA)** bergaya **Neo-Brutalism** yang dirancang untuk menjembatani suara siswa dan evaluasi pengelola kantin di **SMK Negeri 20 Jakarta**. Mengusung alur pengisian **3-Step Wizard**, **akses hibrida (tanpa login untuk siswa, proteksi PIN untuk guru)**, **sinkronisasi database Google Sheets lintas perangkat**, serta siap dikemas menjadi aplikasi Android (`.APK`).
+Aplikasi web interaktif & **Progressive Web App (PWA)** bergaya **Neo-Brutalism** yang dirancang untuk menjembatani suara siswa dan evaluasi pengelola kantin di **-**. Mengusung alur pengisian **3-Step Wizard**, **akses hibrida (tanpa login untuk siswa, proteksi PIN untuk guru)**, **sinkronisasi database Google Sheets lintas perangkat**, serta siap dikemas menjadi aplikasi Android (`.APK`).
 
 ---
 
