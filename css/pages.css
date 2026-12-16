@@ -8,6 +8,12 @@
   margin-bottom: 14px;
 }
 
+.subpage-bottom-bar {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-start;
+}
+
 .subpage-body {
   padding: 24px 20px;
 }
@@ -145,6 +151,35 @@
   font-weight: 500;
   color: var(--text-secondary);
   line-height: 1.5;
+}
+
+.about-dialog-info {
+  background: var(--surface-soft);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.about-dialog-info a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.about-closing-note {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 20px;
 }
 
 .about-meta-list {

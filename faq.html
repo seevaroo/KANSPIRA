@@ -19,93 +19,9 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <!-- Top App Header -->
-  <header class="app-header">
-    <div class="header-inner">
-      <a href="./index.html" class="brand-link" aria-label="KANSPIRA - kembali ke Beranda">
-        <img src="./icons/icon.svg" alt="Logo KANSPIRA" class="brand-logo" width="40" height="40">
-        <div class="brand-text">
-          <span class="brand-title">KANSPIRA</span>
-          <span class="brand-sub">Kantin Aspirasi Siswa</span>
-        </div>
-      </a>
-
-      <nav class="desktop-nav" aria-label="Navigasi Utama">
-        <a href="./index.html" class="nav-link">Beranda</a>
-        <a href="./faq.html" class="nav-link active">FAQ</a>
-        <a href="./about.html" class="nav-link">Tentang</a>
-      </nav>
-
-      <div class="header-actions">
-        <button type="button" id="installPwaBtn" class="btn-install hidden" aria-label="Instal Aplikasi">
-          <span aria-hidden="true">📲</span>
-          <span>Instal</span>
-        </button>
-        <a href="./aspirasi.html" class="hdr-btn hdr-btn-yellow">Isi Aspirasi</a>
-        <button type="button" id="brandMenuBtn" class="hamburger-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="appSidebar">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Neo-Brutalist Sidebar Drawer -->
-  <div id="sidebarOverlay" class="sidebar-overlay hidden" aria-hidden="true"></div>
-  <aside id="appSidebar" class="app-sidebar" aria-label="Menu Navigasi" aria-hidden="true">
-    <div class="sidebar-head">
-      <div class="sidebar-brand">
-        <img src="./icons/icon.svg" alt="" class="brand-logo" width="36" height="36">
-        <div>
-          <div class="brand-title">KANSPIRA</div>
-          <div class="brand-sub">Menu Utama</div>
-        </div>
-      </div>
-      <button type="button" id="closeSidebarBtn" class="sidebar-close-btn" aria-label="Tutup menu">✕</button>
-    </div>
-
-    <nav class="sidebar-nav" aria-label="Pilih Halaman">
-      <a href="./index.html" class="sidebar-nav-btn">
-        <span class="snav-icon" aria-hidden="true">🏠</span>
-        <span class="snav-text">
-          <strong>Beranda</strong>
-          <small>Halaman utama KANSPIRA</small>
-        </span>
-      </a>
-      <a href="./aspirasi.html" class="sidebar-nav-btn">
-        <span class="snav-icon" aria-hidden="true">💬</span>
-        <span class="snav-text">
-          <strong>Ruang Aspirasi Siswa</strong>
-          <small>Isi survei &amp; saran kantin</small>
-        </span>
-      </a>
-      <a href="./faq.html" class="sidebar-nav-btn active">
-        <span class="snav-icon" aria-hidden="true">❓</span>
-        <span class="snav-text">
-          <strong>FAQ</strong>
-          <small>Pertanyaan yang sering diajukan</small>
-        </span>
-      </a>
-      <a href="./about.html" class="sidebar-nav-btn">
-        <span class="snav-icon" aria-hidden="true">ℹ️</span>
-        <span class="snav-text">
-          <strong>Tentang</strong>
-          <small>Tentang aplikasi &amp; versi</small>
-        </span>
-      </a>
-    </nav>
-
-    <div class="sidebar-foot">
-      <span>KANSPIRA - Kantin Aspirasi Siswa</span>
-    </div>
-  </aside>
-
   <!-- Main Content -->
   <main class="app-main">
     <div class="subpage-wrap">
-      <div class="subpage-top-bar">
-        <a href="./index.html" class="btn-secondary" style="text-decoration:none;">← Kembali ke Beranda</a>
-      </div>
-
       <div class="wizard-card">
         <div class="window-bar" aria-hidden="true">
           <div class="window-dots">
@@ -153,6 +69,10 @@
             <a href="./aspirasi.html" class="btn-hero-yellow">Isi Aspirasi Sekarang →</a>
           </div>
         </div>
+      </div>
+
+      <div class="subpage-bottom-bar">
+        <a href="./index.html" class="btn-secondary" style="text-decoration:none;">← Kembali ke Beranda</a>
       </div>
     </div>
   </main>
