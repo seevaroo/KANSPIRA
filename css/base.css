@@ -396,23 +396,119 @@ select,
   color: var(--ink);
 }
 
-.btn-install {
-  display: inline-flex;
+/* ==================== PWA BOTTOM SHEET MODAL ==================== */
+.pwa-bottom-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 950;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pwa-bottom-sheet.hidden {
+  display: none !important;
+}
+
+.pwa-sheet-card {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 460px;
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 -2px 0 var(--ink), 6px 6px 0 var(--ink);
+  padding: 16px 18px;
+  transform: translateY(115%);
+  opacity: 0;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.pwa-bottom-sheet.show .pwa-sheet-card {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.pwa-sheet-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.pwa-sheet-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  flex-shrink: 0;
+  background: var(--surface);
+}
+
+.pwa-sheet-text {
+  min-width: 0;
+}
+
+.pwa-sheet-title {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+
+.pwa-sheet-desc {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.pwa-sheet-actions {
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
+}
+
+.pwa-btn-later {
+  flex: 0 0 auto;
   border: var(--border);
-  background: var(--pink);
+  background: var(--surface);
   color: var(--ink);
   font-weight: 800;
-  font-size: 0.78rem;
-  padding: 8px 12px;
+  font-size: 0.84rem;
+  padding: 10px 16px;
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
-.btn-install:active {
+.pwa-btn-later:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.pwa-btn-install {
+  flex: 1;
+  border: var(--border);
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.86rem;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.pwa-btn-install:active {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 var(--ink);
 }

@@ -78,10 +78,6 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" id="installPwaBtn" class="btn-install hidden" aria-label="Instal Aplikasi">
-          <span aria-hidden="true">📲</span>
-          <span>Instal</span>
-        </button>
         <a href="./aspirasi.html" class="hdr-btn hdr-btn-yellow">Isi Aspirasi</a>
         <button type="button" id="brandMenuBtn" class="hamburger-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="appSidebar">
           <span></span><span></span><span></span>
@@ -283,6 +279,23 @@
     </section>
 
   </main>
+
+  <!-- PWA Install Bottom Sheet -->
+  <div id="pwaInstallSheet" class="pwa-bottom-sheet hidden" role="dialog" aria-modal="false" aria-labelledby="pwaSheetTitle">
+    <div class="pwa-sheet-card">
+      <div class="pwa-sheet-top">
+        <img src="./icons/icon.svg" alt="Ikon KANSPIRA" class="pwa-sheet-icon" width="46" height="46">
+        <div class="pwa-sheet-text">
+          <h3 id="pwaSheetTitle" class="pwa-sheet-title">Pasang Aplikasi KANSPIRA</h3>
+          <p class="pwa-sheet-desc">Akses lebih cepat langsung dari layar utama tanpa buka browser.</p>
+        </div>
+      </div>
+      <div class="pwa-sheet-actions">
+        <button type="button" id="pwaDismissBtn" class="pwa-btn-later">Nanti</button>
+        <button type="button" id="pwaInstallNowBtn" class="pwa-btn-install">Pasang Sekarang</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>

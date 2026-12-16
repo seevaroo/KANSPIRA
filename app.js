@@ -85,7 +85,7 @@
   let currentStep = 1;
   let cooldownTimer = null;
   let pinBuffer = '';
-  let deferredInstallPrompt = null;
+  let deferredPrompt = null;
 
   const wizardData = createEmptyWizardData();
   const feedFilters = {
@@ -1632,25 +1632,72 @@
       }
     });
 
-    // PWA Install Prompt
-    const installBtn = document.getElementById('installPwaBtn');
-    if (installBtn) {
+    // PWA Install Bottom Sheet
+    const installSheet = document.getElementById('pwaInstallSheet');
+    const installNowBtn = document.getElementById('pwaInstallNowBtn');
+    const dismissInstallBtn = document.getElementById('pwaDismissBtn');
+    const PWA_DISMISS_KEY = 'kanspira_pwa_install_dismissed';
+    const pageLoadedAt = Date.now();
+
+    function isAppStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function hideInstallSheet() {
+      if (!installSheet) return;
+      installSheet.classList.remove('show');
+      setTimeout(() => installSheet.classList.add('hidden'), 260);
+    }
+
+    if (installSheet) {
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
-        deferredInstallPrompt = e;
-        installBtn.classList.remove('hidden');
+        deferredPrompt = e;
+
+        if (isAppStandalone() || sessionStorage.getItem(PWA_DISMISS_KEY) === '1') {
+          return;
+        }
+
+        const elapsed = Date.now() - pageLoadedAt;
+        const delay = Math.max(0, 1500 - elapsed);
+        setTimeout(() => {
+          if (!deferredPrompt || isAppStandalone() || sessionStorage.getItem(PWA_DISMISS_KEY) === '1') {
+            return;
+          }
+          installSheet.classList.remove('hidden');
+          requestAnimationFrame(() => {
+            installSheet.classList.add('show');
+          });
+        }, delay);
       });
 
-      installBtn.addEventListener('click', async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice.outcome === 'accepted') {
-          showToast('Aplikasi diinstal! 🎉', 'success');
-        }
-        deferredInstallPrompt = null;
-        installBtn.classList.add('hidden');
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        hideInstallSheet();
       });
+
+      if (installNowBtn) {
+        installNowBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) {
+            hideInstallSheet();
+            return;
+          }
+          deferredPrompt.prompt();
+          const choice = await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          hideInstallSheet();
+          if (choice && choice.outcome === 'accepted') {
+            showToast('Aplikasi berhasil dipasang! 🎉', 'success');
+          }
+        });
+      }
+
+      if (dismissInstallBtn) {
+        dismissInstallBtn.addEventListener('click', () => {
+          sessionStorage.setItem(PWA_DISMISS_KEY, '1');
+          hideInstallSheet();
+        });
+      }
     }
   }
 
