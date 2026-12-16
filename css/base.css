@@ -862,6 +862,144 @@ body.modal-open {
   box-shadow: 1px 1px 0 #111111;
 }
 
+/* ==================== ADMIN CONTROL PANEL 2-COL LAYOUT ==================== */
+.admin-wrap {
+  width: 94%;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.admin-window-card {
+  max-width: 100%;
+  border: 2.5px solid #111111;
+  box-shadow: 4px 4px 0 #111111;
+}
+
+.admin-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.admin-subline {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.admin-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-status-pill {
+  display: inline-flex;
+  align-items: center;
+  background: var(--mint-soft);
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.admin-status-pill.is-warning {
+  background: #FACC15;
+}
+
+.admin-status-pill.is-danger {
+  background: #FECACA;
+}
+
+.admin-head-actions .btn-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-desktop-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.admin-col-left,
+.admin-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.admin-section-card {
+  background: #FFFFFF;
+  border: 2.5px solid #111111;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #111111;
+  padding: 16px;
+}
+
+.admin-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-switch-row .anon-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.admin-divider {
+  border: none;
+  border-top: 1.5px solid #E5E0D5;
+  margin: 14px 0;
+}
+
+.admin-field-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #111111;
+  margin-bottom: 6px;
+}
+
+.admin-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.admin-stat-grid .mini-stat-box {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.admin-shortcut-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 820px) {
+  .admin-desktop-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 22px;
+    align-items: start;
+  }
+}
+
 .teacher-container {
   max-width: 1200px;
   margin: 0 auto;

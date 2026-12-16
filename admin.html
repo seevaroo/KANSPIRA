@@ -46,14 +46,11 @@
           <span class="brand-sub">Control Panel Admin</span>
         </div>
       </a>
-      <div class="header-actions">
-        <a href="./index.html" class="hdr-btn hdr-btn-yellow">Buka App Siswa</a>
-      </div>
     </div>
   </header>
 
   <main class="app-main">
-    <div class="subpage-wrap">
+    <div class="admin-wrap">
       <!-- PIN Gate -->
       <div id="adminPinGate" class="pin-gate">
         <div class="pin-card">
@@ -66,9 +63,14 @@
             <span class="window-title" style="color:#fff;">CONTROL_LOCK.EXE</span>
           </div>
           <div class="pin-card-body">
-            <div class="pin-lock-icon" aria-hidden="true">🎛️</div>
+            <div class="pin-lock-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
             <h2>KANSPIRA Control Panel</h2>
-            <p class="pin-subtitle">Masukkan PIN Admin 4 digit untuk mengontrol Mode Maintenance dari HP tanpa laptop.</p>
+            <p class="pin-subtitle">Masukkan PIN 4 digit untuk mengelola jadwal, pengumuman, dan status sistem.</p>
             <div id="adminPinDots" class="pin-dots" aria-label="Indikator PIN">
               <span class="pin-dot"></span>
               <span class="pin-dot"></span>
@@ -95,7 +97,7 @@
       </div>
 
       <!-- Unlocked Control Panel -->
-      <div id="adminControlContent" class="wizard-card hidden">
+      <div id="adminControlContent" class="wizard-card admin-window-card hidden">
         <div class="window-bar window-bar-blue" aria-hidden="true">
           <div class="window-dots">
             <span class="w-dot w-yellow"></span>
@@ -106,112 +108,154 @@
         </div>
 
         <div class="subpage-body">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+          <div class="admin-head-row">
             <div>
               <h1 class="subpage-title" style="margin-bottom:2px;">Kontrol Aplikasi</h1>
-              <p style="font-size:0.84rem;color:var(--text-secondary);font-weight:600;">Perubahan langsung berlaku di Web &amp; .APK tanpa push GitHub.</p>
+              <p class="admin-subline">Perubahan langsung berlaku di Web dan .APK.</p>
             </div>
-            <button type="button" id="adminLockBtn" class="btn-lock">🔒 Kunci</button>
-          </div>
-
-          <div class="anon-box" style="background:var(--surface-soft);margin-bottom:16px;">
-            <div class="anon-info">
-              <span class="anon-title">🛠️ Mode Maintenance</span>
-              <span id="adminMaintStatusText" class="anon-desc selectable-text">Memeriksa status server...</span>
-            </div>
-            <label class="switch" aria-label="Aktifkan Mode Maintenance">
-              <input type="checkbox" id="adminMaintToggle">
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="about-meta-list" style="margin-bottom:18px;">
-            <div class="about-meta-item">
-              <span>📡 Status Web / .APK</span>
-              <strong id="adminLiveStatusBadge" class="selectable-text">Memuat...</strong>
-            </div>
-            <div class="about-meta-item">
-              <span>⚙️ Versi Aplikasi</span>
-              <strong id="adminVersionText">v1.1.0</strong>
+            <div class="admin-head-actions">
+              <span id="adminLiveStatusBadge" class="admin-status-pill selectable-text">● MEMUAT</span>
+              <button type="button" id="adminLockBtn" class="btn-lock">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span>Kunci</span>
+              </button>
             </div>
           </div>
 
-          <!-- Pengumuman Real-Time -->
-          <div class="panel-card" style="margin-bottom:16px;box-shadow:var(--shadow-sm);padding:14px;">
-            <div class="anon-box" style="background:var(--surface-soft);margin-bottom:12px;">
-              <div class="anon-info">
-                <span class="anon-title">📢 Pengumuman Real-Time</span>
-                <span class="anon-desc">Tampilkan banner pengumuman di Halaman Siswa &amp; Guru.</span>
+          <div class="admin-desktop-grid">
+            <!-- Kolom Kiri: Kontrol Sistem & Moderasi -->
+            <div class="admin-col-left">
+              <!-- Kartu 1: Kontrol Akses & Jadwal -->
+              <div class="admin-section-card">
+                <div class="admin-switch-row">
+                  <div class="anon-info">
+                    <span class="anon-title">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                      </svg>
+                      <span>Mode Maintenance</span>
+                    </span>
+                    <span id="adminMaintStatusText" class="anon-desc selectable-text">Memeriksa status server...</span>
+                  </div>
+                  <label class="switch" aria-label="Aktifkan Mode Maintenance">
+                    <input type="checkbox" id="adminMaintToggle">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <hr class="admin-divider">
+
+                <div class="admin-switch-row">
+                  <div class="anon-info">
+                    <span class="anon-title">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                      </svg>
+                      <span>Tutup Otomatis Akhir Pekan</span>
+                    </span>
+                    <span class="anon-desc">Otomatis tutup Jumat pukul 15.00 WIB – Minggu, buka lagi Senin.</span>
+                  </div>
+                  <label class="switch" aria-label="Aktifkan Tutup Otomatis Akhir Pekan">
+                    <input type="checkbox" id="adminWeekendToggle">
+                    <span class="slider"></span>
+                  </label>
+                </div>
               </div>
-              <label class="switch" aria-label="Aktifkan Pengumuman">
-                <input type="checkbox" id="adminAnnounceToggle">
-                <span class="slider"></span>
-              </label>
-            </div>
-            <label for="adminAnnounceText" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;">Isi Teks Pengumuman</label>
-            <input
-              type="text"
-              id="adminAnnounceText"
-              class="modern-input"
-              maxlength="180"
-              placeholder="Contoh: Kantin tutup jam 14.00 hari Jumat karena rapat pembina."
-              style="margin-bottom:14px;"
-            >
 
-            <label for="adminBadWordsInput" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;">🛡️ Daftar Kata Terlarang (pisahkan dengan koma)</label>
-            <textarea
-              id="adminBadWordsInput"
-              class="modern-textarea"
-              rows="3"
-              placeholder="Contoh: kata1, kata2, kata3"
-              style="margin-bottom:12px;"
-            ></textarea>
+              <!-- Kartu 2: Pengumuman & Filter Kata -->
+              <div class="admin-section-card">
+                <div class="admin-switch-row" style="margin-bottom:12px;">
+                  <div class="anon-info">
+                    <span class="anon-title">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                      </svg>
+                      <span>Pengumuman Real-Time</span>
+                    </span>
+                    <span class="anon-desc">Muncul sebagai pop-up pemberitahuan di Halaman Siswa &amp; Guru.</span>
+                  </div>
+                  <label class="switch" aria-label="Aktifkan Pengumuman">
+                    <input type="checkbox" id="adminAnnounceToggle">
+                    <span class="slider"></span>
+                  </label>
+                </div>
 
-            <button type="button" id="adminSaveConfigBtn" class="btn-primary" style="margin-left:0;width:100%;">
-              💾 Simpan Pengumuman &amp; Filter Kata
-            </button>
-          </div>
+                <label for="adminAnnounceText" class="admin-field-label">Isi Teks Pengumuman</label>
+                <textarea
+                  id="adminAnnounceText"
+                  class="modern-textarea"
+                  rows="2"
+                  maxlength="240"
+                  placeholder="Contoh: Kantin tutup jam 14.00 hari Jumat karena rapat pembina."
+                ></textarea>
 
-          <!-- Ringkasan Suara & Pemakaian -->
-          <div class="mini-stat-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:18px;">
-            <div class="mini-stat-box" style="background:var(--blue-soft);">
-              <span id="adminStatTotalAsp" class="mini-stat-val">-</span>
-              <span class="mini-stat-lbl">Total Suara Masuk</span>
-            </div>
-            <div class="mini-stat-box" style="background:var(--mint-soft);">
-              <span id="adminStatVerified" class="mini-stat-val">-</span>
-              <span class="mini-stat-lbl">Sudah Terverifikasi</span>
-            </div>
-            <div class="mini-stat-box" style="background:var(--yellow);">
-              <span id="adminStatTotalVisits" class="mini-stat-val">-</span>
-              <span class="mini-stat-lbl">Total Dibuka (Web/APK)</span>
-            </div>
-            <div class="mini-stat-box" style="background:var(--pink-soft);">
-              <span id="adminStatTodayVisits" class="mini-stat-val">-</span>
-              <span class="mini-stat-lbl">Dibuka Hari Ini</span>
-            </div>
-          </div>
+                <hr class="admin-divider">
 
-          <!-- Diagram Batang Pemakaian Web / APK (7 Hari Terakhir) -->
-          <div class="panel-card" style="margin-bottom:18px;box-shadow:var(--shadow-sm);padding:14px;">
-            <div class="panel-head" style="margin-bottom:10px;padding-bottom:8px;">
-              <h3 style="font-size:0.92rem;">📈 Diagram Batang Pemakaian (7 Hari)</h3>
-              <span class="panel-tag">WIB</span>
-            </div>
-            <div class="chart-scroll-wrap">
-              <div id="adminVisitChart" class="monthly-bar-chart visit-bar-chart">
-                <!-- Rendered by app.js -->
+                <label for="adminBadWordsInput" class="admin-field-label">Daftar Kata Terlarang (pisahkan dengan koma)</label>
+                <textarea
+                  id="adminBadWordsInput"
+                  class="modern-textarea"
+                  rows="4"
+                  placeholder="Contoh: kata1, kata2, kata3"
+                  style="margin-bottom:14px;"
+                ></textarea>
+
+                <button type="button" id="adminSaveConfigBtn" class="success-btn-yellow">
+                  Simpan Konfigurasi
+                </button>
               </div>
             </div>
-          </div>
 
-          <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <a href="./guru.html" class="btn-primary" style="text-decoration:none;margin-left:0;flex:1;">
-              📊 Dashboard Guru
-            </a>
-            <a href="./maintenance.html" class="btn-secondary" style="text-decoration:none;flex:1;">
-              👀 Lihat Halaman Maintenance
-            </a>
+            <!-- Kolom Kanan: Ringkasan Data & Pintasan -->
+            <div class="admin-col-right">
+              <div class="mini-stat-grid admin-stat-grid">
+                <div class="mini-stat-box" style="background:var(--blue-soft);">
+                  <span id="adminStatTotalAsp" class="mini-stat-val">-</span>
+                  <span class="mini-stat-lbl">Total Suara Masuk</span>
+                </div>
+                <div class="mini-stat-box" style="background:var(--mint-soft);">
+                  <span id="adminStatVerified" class="mini-stat-val">-</span>
+                  <span class="mini-stat-lbl">Sudah Terverifikasi</span>
+                </div>
+                <div class="mini-stat-box" style="background:var(--yellow);">
+                  <span id="adminStatTotalVisits" class="mini-stat-val">-</span>
+                  <span class="mini-stat-lbl">Total Dibuka (Web/APK)</span>
+                </div>
+                <div class="mini-stat-box" style="background:var(--pink-soft);">
+                  <span id="adminStatTodayVisits" class="mini-stat-val">-</span>
+                  <span class="mini-stat-lbl">Dibuka Hari Ini</span>
+                </div>
+              </div>
+
+              <div class="admin-section-card">
+                <div class="panel-head" style="margin-bottom:10px;padding-bottom:8px;">
+                  <h3 style="font-size:0.92rem;display:flex;align-items:center;gap:6px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="18" y1="20" x2="18" y2="10"></line>
+                      <line x1="12" y1="20" x2="12" y2="4"></line>
+                      <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span>Diagram Batang Pemakaian (7 Hari)</span>
+                  </h3>
+                  <span class="panel-tag">WIB</span>
+                </div>
+                <div class="chart-scroll-wrap">
+                  <div id="adminVisitChart" class="monthly-bar-chart visit-bar-chart">
+                    <!-- Rendered by app.js -->
+                  </div>
+                </div>
+              </div>
+
+              <div class="admin-shortcut-grid">
+                <a href="./guru.html" class="success-btn-yellow">Dashboard Guru</a>
+                <a href="./index.html" class="success-btn-white">Buka App Siswa</a>
+              </div>
+            </div>
           </div>
         </div>
       </div>

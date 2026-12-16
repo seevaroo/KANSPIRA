@@ -1,16 +1,17 @@
-const CACHE_NAME = 'kantin-smkn20-v75';
+const CACHE_NAME = 'kantin-smkn20-v78';
 const APP_SHELL = [
   './',
   './index.html',
-  './aspirasi.html',
-  './aspirasi-terkirim.html',
   './guru.html',
-  './faq.html',
-  './about.html',
-  './offline.html',
-  './maintenance.html',
-  './kuota-habis.html',
   './admin.html',
+  './pages/aspirasi.html',
+  './pages/aspirasi-terkirim.html',
+  './pages/faq.html',
+  './pages/about.html',
+  './pages/offline.html',
+  './pages/maintenance.html',
+  './pages/kuota-habis.html',
+  './pages/tutup-akhir-pekan.html',
   './style.css',
   './css/base.css',
   './css/home.css',
@@ -70,7 +71,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('./offline.html')))
+        .catch(() => caches.match(request).then((cached) => cached || caches.match('./pages/offline.html')))
     );
     return;
   }

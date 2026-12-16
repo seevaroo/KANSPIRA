@@ -2,7 +2,7 @@
   "id": "./admin.html",
   "name": "KANSPIRA — Control Panel",
   "short_name": "KANSPIRA Admin",
-  "description": "Control Panel Admin KANSPIRA SMKN 20 Jakarta untuk kontrol maintenance & statistik pemakaian.",
+  "description": "Control Panel Admin KANSPIRA untuk kontrol jadwal, pengumuman, dan statistik pemakaian.",
   "start_url": "./admin.html",
   "scope": "./admin.html",
   "display": "standalone",

@@ -21,6 +21,9 @@
   const MAX_WEEKLY_QUOTA = 3;
   const WEEKLY_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
   const COOLDOWN_SECONDS = 30;
+  const IN_PAGES_DIR = window.location.pathname.includes('/pages/');
+  const rootUrl = (file) => `${IN_PAGES_DIR ? '../' : './'}${file}`;
+  const pageUrl = (file) => `${IN_PAGES_DIR ? './' : './pages/'}${file}`;
   const ARCHIVE_MS = 30 * 24 * 60 * 60 * 1000;
   const MONTH_NAMES = [
     'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -38,7 +41,7 @@
     {
       id: 'price',
       label: 'Keterjangkauan Harga',
-      desc: 'Sesuai uang saku pelajar SMKN 20',
+      desc: 'Sesuai uang saku pelajar',
       icon: '💸'
     },
     {
@@ -663,11 +666,32 @@
   }
 
   function showQuotaExhaustedCard() {
-    window.location.href = './kuota-habis.html';
+    window.location.href = pageUrl('kuota-habis.html');
   }
 
   let currentAnnouncement = { active: false, text: '' };
   let pendingAnnouncementAutoShow = false;
+  let isWeekendClosedActive = false;
+
+  function isLocalWeekendClosedWib() {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Jakarta',
+        weekday: 'short',
+        hour: '2-digit',
+        hour12: false
+      }).formatToParts(new Date());
+      const weekday = parts.find((p) => p.type === 'weekday')?.value || '';
+      const hour = Number(parts.find((p) => p.type === 'hour')?.value || 0);
+      return (weekday === 'Fri' && hour >= 15) || weekday === 'Sat' || weekday === 'Sun';
+    } catch {
+      return false;
+    }
+  }
+
+  function openWeekendClosedModal() {
+    window.location.href = pageUrl('tutup-akhir-pekan.html');
+  }
 
   function hashAnnouncementText(str) {
     let hash = 5381;
@@ -751,7 +775,17 @@
         saveAspirations();
         renderDashboard();
         if (typeof json.announcementEnabled !== 'undefined') {
-          renderAnnouncementBanner(json.announcementEnabled, json.announcementText);
+          isWeekendClosedActive = Boolean(json.weekend_closed);
+      if (isWeekendClosedActive && document.getElementById('wizardCard')) {
+        window.location.replace('./tutup-akhir-pekan.html');
+        return;
+      }
+      if (!isWeekendClosedActive && path.endsWith('tutup-akhir-pekan.html')) {
+        window.location.replace('./index.html');
+        return;
+      }
+
+      renderAnnouncementBanner(json.announcementEnabled, json.announcementText);
         }
         if (showNotice) showToast('Data tersinkronkan ✓', 'success');
         return true;
@@ -847,6 +881,18 @@
     };
 
     const cloudRes = await syncPostToCloud({ action: 'create', deviceId, entry: newEntry });
+    if (cloudRes && cloudRes.blocked === 'weekend_closed') {
+      isWeekendClosedActive = true;
+      submitBtn.disabled = false;
+      submitBtn.textContent = prevBtnText;
+      openWeekendClosedModal();
+      showToast(
+        cloudRes.error || 'Layanan aspirasi sedang tutup akhir pekan (Jumat 15.00 WIB – Minggu).',
+        'error',
+        4500
+      );
+      return;
+    }
     if (cloudRes && cloudRes.blocked === 'bad_words') {
       submitBtn.disabled = false;
       submitBtn.textContent = prevBtnText;
@@ -900,7 +946,7 @@
       // Ignore sessionStorage error
     }
 
-    window.location.href = './aspirasi-terkirim.html';
+    window.location.href = pageUrl('aspirasi-terkirim.html');
   }
 
   // ==================== TEACHER PIN AUTH ====================
@@ -1929,12 +1975,18 @@
       }
     });
 
-    // Redirect link "Isi Aspirasi" ke kuota-habis.html jika kuota sudah 0/3
+    // Redirect link "Isi Aspirasi" ke tutup-akhir-pekan.html atau kuota-habis.html
     document.addEventListener('click', (e) => {
       const aspLink = e.target.closest('a[href$="aspirasi.html"]');
-      if (aspLink && getEffectiveQuota().remaining <= 0) {
+      if (!aspLink) return;
+      if (isWeekendClosedActive) {
         e.preventDefault();
-        window.location.href = './kuota-habis.html';
+        window.location.href = pageUrl('tutup-akhir-pekan.html');
+        return;
+      }
+      if (getEffectiveQuota().remaining <= 0) {
+        e.preventDefault();
+        window.location.href = pageUrl('kuota-habis.html');
       }
     });
 
@@ -2080,10 +2132,20 @@
 
       const isMaint = Boolean(json.maintenance) || MAINTENANCE_MODE;
       if (isMaint && !path.endsWith('maintenance.html')) {
-        window.location.replace('./maintenance.html');
+        window.location.replace(pageUrl('maintenance.html'));
         return;
       } else if (!isMaint && path.endsWith('maintenance.html')) {
-        window.location.replace('./index.html');
+        window.location.replace(rootUrl('index.html'));
+        return;
+      }
+
+      isWeekendClosedActive = Boolean(json.weekend_closed);
+      if (isWeekendClosedActive && document.getElementById('wizardCard')) {
+        window.location.replace(pageUrl('tutup-akhir-pekan.html'));
+        return;
+      }
+      if (!isWeekendClosedActive && path.endsWith('tutup-akhir-pekan.html')) {
+        window.location.replace(rootUrl('index.html'));
         return;
       }
 
@@ -2092,7 +2154,7 @@
         serverQuotaInfo = json.quota;
         renderQuotaBanner(getEffectiveQuota());
         if (document.getElementById('wizardCard') && getEffectiveQuota().remaining <= 0) {
-          window.location.replace('./kuota-habis.html');
+          window.location.replace(pageUrl('kuota-habis.html'));
           return;
         }
       }
@@ -2126,8 +2188,24 @@
       }
     };
 
+    const updateAdminStatusBadge = (isMaint, isWeekendClosed) => {
+      const liveBadge = document.getElementById('adminLiveStatusBadge');
+      if (!liveBadge) return;
+      liveBadge.classList.remove('is-warning', 'is-danger');
+      if (isMaint) {
+        liveBadge.textContent = '● MAINTENANCE';
+        liveBadge.classList.add('is-danger');
+      } else if (isWeekendClosed) {
+        liveBadge.textContent = '● TUTUP AKHIR PEKAN';
+        liveBadge.classList.add('is-warning');
+      } else {
+        liveBadge.textContent = '● NORMAL';
+      }
+    };
+
     const loadAdminMaintStatus = async () => {
       const toggle = document.getElementById('adminMaintToggle');
+      const weekendToggle = document.getElementById('adminWeekendToggle');
       const statusText = document.getElementById('adminMaintStatusText');
       const liveBadge = document.getElementById('adminLiveStatusBadge');
       const annToggle = document.getElementById('adminAnnounceToggle');
@@ -2136,7 +2214,7 @@
       const url = getGasUrl();
       if (!url) {
         statusText.textContent = 'URL Google Apps Script belum diisi di app.js';
-        liveBadge.textContent = '💾 Mode Lokal';
+        if (liveBadge) liveBadge.textContent = '● LOKAL';
         return;
       }
       try {
@@ -2152,11 +2230,16 @@
           throw new Error(json?.error || 'Server error');
         }
         const isMaint = Boolean(json?.maintenance);
+        const isWeekendClosed = Boolean(json?.weekend_closed);
         toggle.checked = isMaint;
+        if (weekendToggle) {
+          weekendToggle.checked =
+            typeof json?.weekendCloseEnabled === 'boolean' ? json.weekendCloseEnabled : true;
+        }
         statusText.textContent = isMaint
-          ? 'Aktif — Pengunjung diarahkan ke maintenance.html'
-          : 'Nonaktif — Aplikasi berjalan normal';
-        liveBadge.textContent = isMaint ? '🛠️ MAINTENANCE' : '🟢 NORMAL';
+          ? 'Aktif — Pengunjung diarahkan ke halaman maintenance.'
+          : 'Nonaktif — Aplikasi berjalan normal.';
+        updateAdminStatusBadge(isMaint, isWeekendClosed);
 
         if (annToggle) annToggle.checked = Boolean(json?.announcementEnabled);
         if (annText) annText.value = String(json?.announcementText || '');
@@ -2250,16 +2333,15 @@
     document.getElementById('adminMaintToggle')?.addEventListener('change', async (e) => {
       const nextVal = e.target.checked;
       const statusText = document.getElementById('adminMaintStatusText');
-      const liveBadge = document.getElementById('adminLiveStatusBadge');
-      statusText.textContent = 'Menyimpan ke server... ⏳';
+      statusText.textContent = 'Menyimpan ke server...';
       const pin = sessionStorage.getItem(ADMIN_PIN_KEY) || '';
       const res = await syncPostToCloud({ action: 'setMaintenance', pin, maintenance: nextVal });
       if (res && (res.ok || res.opaque)) {
         statusText.textContent = nextVal
-          ? 'Aktif — Pengunjung diarahkan ke maintenance.html'
-          : 'Nonaktif — Aplikasi berjalan normal';
-        liveBadge.textContent = nextVal ? '🛠️ MAINTENANCE' : '🟢 NORMAL';
-        showToast(nextVal ? 'Mode Maintenance AKTIF 🛠️' : 'Aplikasi NORMAL kembali 🟢', 'success');
+          ? 'Aktif — Pengunjung diarahkan ke halaman maintenance.'
+          : 'Nonaktif — Aplikasi berjalan normal.';
+        updateAdminStatusBadge(nextVal, isLocalWeekendClosedWib() && Boolean(document.getElementById('adminWeekendToggle')?.checked));
+        showToast(nextVal ? 'Mode Maintenance aktif' : 'Aplikasi normal kembali', 'success');
       } else {
         e.target.checked = !nextVal;
         statusText.textContent = 'Gagal menyimpan perubahan';
@@ -2267,12 +2349,27 @@
       }
     });
 
+    document.getElementById('adminWeekendToggle')?.addEventListener('change', async (e) => {
+      const nextVal = e.target.checked;
+      const pin = sessionStorage.getItem(ADMIN_PIN_KEY) || '';
+      const res = await syncPostToCloud({ action: 'saveConfig', pin, weekendCloseEnabled: nextVal });
+      if (res && (res.ok || res.opaque)) {
+        const isMaint = Boolean(document.getElementById('adminMaintToggle')?.checked);
+        updateAdminStatusBadge(isMaint, nextVal && isLocalWeekendClosedWib());
+        showToast(nextVal ? 'Tutup akhir pekan diaktifkan' : 'Tutup akhir pekan dimatikan', 'success');
+      } else {
+        e.target.checked = !nextVal;
+        showToast('Gagal menyimpan jadwal akhir pekan', 'error');
+      }
+    });
+
     document.getElementById('adminSaveConfigBtn')?.addEventListener('click', async () => {
       const btn = document.getElementById('adminSaveConfigBtn');
       const prevText = btn.textContent;
       btn.disabled = true;
-      btn.textContent = 'Menyimpan... ⏳';
+      btn.textContent = 'Menyimpan...';
       const pin = sessionStorage.getItem(ADMIN_PIN_KEY) || '';
+      const weekendCloseEnabled = Boolean(document.getElementById('adminWeekendToggle')?.checked);
       const announcementEnabled = Boolean(document.getElementById('adminAnnounceToggle')?.checked);
       const announcementText = String(document.getElementById('adminAnnounceText')?.value || '').trim();
       const badWords = String(document.getElementById('adminBadWordsInput')?.value || '').trim();
@@ -2280,6 +2377,7 @@
       const res = await syncPostToCloud({
         action: 'saveConfig',
         pin,
+        weekendCloseEnabled,
         announcementEnabled,
         announcementText,
         badWords
@@ -2287,9 +2385,9 @@
       btn.disabled = false;
       btn.textContent = prevText;
       if (res && (res.ok || res.opaque)) {
-        showToast('Pengumuman & filter kata tersimpan ✓', 'success');
+        showToast('Konfigurasi tersimpan ✓', 'success');
       } else {
-        showToast('Gagal menyimpan pengaturan', 'error');
+        showToast('Gagal menyimpan konfigurasi', 'error');
       }
     });
 
@@ -2390,7 +2488,7 @@
   function registerServiceWorker() {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {
+        navigator.serviceWorker.register(rootUrl('sw.js')).catch(() => {
           // Silently ignore SW registration errors in unsupported contexts (e.g. file://)
         });
       });
@@ -2409,12 +2507,17 @@
   // ==================== INIT ====================
   function init() {
     if (MAINTENANCE_MODE && !window.location.pathname.endsWith('maintenance.html') && !window.location.pathname.endsWith('admin.html')) {
-      window.location.replace('./maintenance.html');
+      window.location.replace(pageUrl('maintenance.html'));
       return;
     }
 
     initOfflineMonitor();
     initAdminControlPanel();
+    isWeekendClosedActive = isLocalWeekendClosedWib();
+    if (isWeekendClosedActive && document.getElementById('wizardCard')) {
+      window.location.replace(pageUrl('tutup-akhir-pekan.html'));
+      return;
+    }
     checkCloudMaintenance();
     trackAppVisit();
 
@@ -2461,13 +2564,13 @@
       renderQuotaBanner(getEffectiveQuota());
       refreshCooldownUI();
       document.getElementById('sendAnotherBtn')?.addEventListener('click', () => {
-        window.location.href = './aspirasi.html';
+        window.location.href = pageUrl('aspirasi.html');
       });
     }
 
     if (document.getElementById('wizardCard')) {
       if (getEffectiveQuota().remaining <= 0) {
-        window.location.replace('./kuota-habis.html');
+        window.location.replace(pageUrl('kuota-habis.html'));
         return;
       }
       getOrCreateDeviceId();
