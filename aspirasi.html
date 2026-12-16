@@ -23,18 +23,6 @@
   <main class="app-main">
     <div id="announcementBanner" class="announcement-banner hidden" role="region" aria-label="Pengumuman"></div>
 
-    <!-- Kuota Mingguan Habis State -->
-    <div id="quotaExhaustedCard" class="success-card hidden" role="status" aria-live="polite">
-      <div class="success-icon-wrap" aria-hidden="true">🎟️</div>
-      <h2>Kuota Minggu Ini Terpenuhi (0/3)</h2>
-      <p>Kamu sudah mengirim 3 aspirasi dalam 7 hari terakhir. Silakan kirim masukan lagi minggu depan.</p>
-      <div style="display:flex;justify-content:center;margin-top:14px;">
-        <a href="./index.html" class="btn-secondary" style="text-decoration:none;">
-          Kembali ke Beranda
-        </a>
-      </div>
-    </div>
-
     <!-- 3-Step Wizard Card -->
     <div id="wizardCard" class="wizard-card">
       <div class="window-bar" aria-hidden="true">
@@ -305,37 +293,6 @@
           </button>
         </div>
       </form>
-    </div>
-
-    <!-- Success State -->
-    <div id="studentSuccess" class="wizard-card hidden" role="status" aria-live="polite">
-      <div class="window-bar" aria-hidden="true">
-        <div class="window-dots">
-          <span class="w-dot w-pink"></span>
-          <span class="w-dot w-yellow"></span>
-          <span class="w-dot w-mint"></span>
-        </div>
-        <span class="window-title">ASPIRASI_SISWA.EXE</span>
-      </div>
-      <div class="success-window-body">
-        <div class="success-check-box" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
-        <h2 class="success-window-title">Aspirasi Terkirim!</h2>
-        <p class="success-window-sub">Masukanmu sudah masuk ke rekap evaluasi kantin.</p>
-        <div id="successSummary" class="success-grid-box"></div>
-        <div id="successQuotaInfo" class="success-quota-bar"></div>
-        <div class="success-actions-stack">
-          <button type="button" id="sendAnotherBtn" class="success-btn-yellow">
-            Kirim Aspirasi Lagi
-          </button>
-          <a href="./index.html" class="success-btn-white">
-            Kembali ke Beranda
-          </a>
-        </div>
-      </div>
     </div>
   </main>
 

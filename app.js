@@ -475,17 +475,20 @@
   function refreshCooldownUI() {
     if (cooldownTimer) clearInterval(cooldownTimer);
 
+    const submitBtn = document.getElementById('submitAspirationBtn');
+    const anotherBtn = document.getElementById('sendAnotherBtn');
+    if (!submitBtn && !anotherBtn) return;
+
     const update = () => {
       const rem = getRemainingCooldown();
       const q = getEffectiveQuota();
-      const submitBtn = document.getElementById('submitAspirationBtn');
-      const anotherBtn = document.getElementById('sendAnotherBtn');
-      if (!submitBtn || !anotherBtn) return;
 
       if (q.remaining <= 0) {
-        submitBtn.disabled = true;
-        anotherBtn.disabled = true;
-        anotherBtn.textContent = `Kuota Minggu Ini Habis (0/${q.limit})`;
+        if (submitBtn) submitBtn.disabled = true;
+        if (anotherBtn) {
+          anotherBtn.disabled = true;
+          anotherBtn.textContent = `Kuota Minggu Ini Habis (0/${q.limit})`;
+        }
         if (cooldownTimer) {
           clearInterval(cooldownTimer);
           cooldownTimer = null;
@@ -494,13 +497,17 @@
       }
 
       if (rem > 0) {
-        submitBtn.disabled = true;
-        anotherBtn.disabled = true;
-        anotherBtn.textContent = `Tunggu ${rem} detik...`;
+        if (submitBtn) submitBtn.disabled = true;
+        if (anotherBtn) {
+          anotherBtn.disabled = true;
+          anotherBtn.textContent = `Tunggu ${rem} detik...`;
+        }
       } else {
-        submitBtn.disabled = false;
-        anotherBtn.disabled = false;
-        anotherBtn.textContent = 'Kirim Aspirasi Lagi';
+        if (submitBtn) submitBtn.disabled = false;
+        if (anotherBtn) {
+          anotherBtn.disabled = false;
+          anotherBtn.textContent = 'Kirim Aspirasi Lagi';
+        }
         if (cooldownTimer) {
           clearInterval(cooldownTimer);
           cooldownTimer = null;
@@ -656,10 +663,7 @@
   }
 
   function showQuotaExhaustedCard() {
-    const wizardCard = document.getElementById('wizardCard');
-    const exhaustedCard = document.getElementById('quotaExhaustedCard');
-    if (wizardCard) wizardCard.classList.add('hidden');
-    if (exhaustedCard) exhaustedCard.classList.remove('hidden');
+    window.location.href = './kuota-habis.html';
   }
 
   function renderAnnouncementBanner(enabled, text) {
@@ -822,28 +826,22 @@
       4
     ).toFixed(1);
 
-    document.getElementById('successSummary').innerHTML = `
-      <div class="sg-item">
-        <span class="sg-label">JURUSAN</span>
-        <span class="sg-value">${escapeHtml(newEntry.major)} (${escapeHtml(newEntry.authorName)})</span>
-      </div>
-      <div class="sg-item">
-        <span class="sg-label">WAKTU</span>
-        <span class="sg-value">${escapeHtml(newEntry.time)}</span>
-      </div>
-      <div class="sg-item">
-        <span class="sg-label">PENILAIAN</span>
-        <span class="sg-value">${avg} / 5.0</span>
-      </div>
-      <div class="sg-item">
-        <span class="sg-label">FAVORIT</span>
-        <span class="sg-value">${newEntry.categories.map(escapeHtml).join(', ')}</span>
-      </div>
-    `;
+    try {
+      sessionStorage.setItem(
+        'kanspira_last_success',
+        JSON.stringify({
+          major: newEntry.major,
+          authorName: newEntry.authorName,
+          time: newEntry.time,
+          avg,
+          categories: newEntry.categories
+        })
+      );
+    } catch {
+      // Ignore sessionStorage error
+    }
 
-    document.getElementById('wizardCard').classList.add('hidden');
-    document.getElementById('studentSuccess').classList.remove('hidden');
-    showToast('Aspirasi terkirim! ✓', 'success');
+    window.location.href = './aspirasi-terkirim.html';
   }
 
   // ==================== TEACHER PIN AUTH ====================
@@ -1860,6 +1858,15 @@
       });
     }
 
+    // Redirect link "Isi Aspirasi" ke kuota-habis.html jika kuota sudah 0/3
+    document.addEventListener('click', (e) => {
+      const aspLink = e.target.closest('a[href$="aspirasi.html"]');
+      if (aspLink && getEffectiveQuota().remaining <= 0) {
+        e.preventDefault();
+        window.location.href = './kuota-habis.html';
+      }
+    });
+
     // Physical keyboard support for Sidebar Escape & PIN
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && document.getElementById('appSidebar')?.classList.contains('open')) {
@@ -2007,6 +2014,10 @@
       if (json.quota) {
         serverQuotaInfo = json.quota;
         renderQuotaBanner(getEffectiveQuota());
+        if (document.getElementById('wizardCard') && getEffectiveQuota().remaining <= 0) {
+          window.location.replace('./kuota-habis.html');
+          return;
+        }
       }
     } catch {
       // Ignore network errors silently
@@ -2335,7 +2346,53 @@
     if (verBadge) verBadge.textContent = `Versi ${APP_VERSION} • PWA / Siap .APK`;
     if (verBuild) verBuild.textContent = `v${APP_VERSION} (Neo-Brutalism Edition)`;
 
+    if (document.getElementById('studentSuccess')) {
+      let summary = null;
+      try {
+        summary = JSON.parse(sessionStorage.getItem('kanspira_last_success') || 'null');
+      } catch {
+        summary = null;
+      }
+      const data = summary || {
+        major: 'RPL',
+        authorName: 'Anonim',
+        time: 'Istirahat 2',
+        avg: '5.0',
+        categories: ['Jajanan / Snack']
+      };
+      const summaryEl = document.getElementById('successSummary');
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div class="sg-item">
+            <span class="sg-label">JURUSAN</span>
+            <span class="sg-value">${escapeHtml(data.major)} (${escapeHtml(data.authorName)})</span>
+          </div>
+          <div class="sg-item">
+            <span class="sg-label">WAKTU</span>
+            <span class="sg-value">${escapeHtml(data.time)}</span>
+          </div>
+          <div class="sg-item">
+            <span class="sg-label">PENILAIAN</span>
+            <span class="sg-value">${escapeHtml(data.avg)} / 5.0</span>
+          </div>
+          <div class="sg-item">
+            <span class="sg-label">FAVORIT</span>
+            <span class="sg-value">${(data.categories || []).map(escapeHtml).join(', ')}</span>
+          </div>
+        `;
+      }
+      renderQuotaBanner(getEffectiveQuota());
+      refreshCooldownUI();
+      document.getElementById('sendAnotherBtn')?.addEventListener('click', () => {
+        window.location.href = './aspirasi.html';
+      });
+    }
+
     if (document.getElementById('wizardCard')) {
+      if (getEffectiveQuota().remaining <= 0) {
+        window.location.replace('./kuota-habis.html');
+        return;
+      }
       getOrCreateDeviceId();
       renderQuotaBanner(getEffectiveQuota());
       const hasDraft = loadDraft();
