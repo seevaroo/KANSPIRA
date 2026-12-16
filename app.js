@@ -653,17 +653,13 @@
       successQuotaEl.textContent = `Sisa kuota minggu ini: ${q.remaining}/${q.limit}`;
       successQuotaEl.classList.toggle('quota-empty', q.remaining <= 0);
     }
+  }
 
+  function showQuotaExhaustedCard() {
     const wizardCard = document.getElementById('wizardCard');
     const exhaustedCard = document.getElementById('quotaExhaustedCard');
-    const successCard = document.getElementById('studentSuccess');
-    const isOnSuccessScreen = successCard && !successCard.classList.contains('hidden');
-
-    if (wizardCard && exhaustedCard && !isOnSuccessScreen) {
-      const exhausted = q.remaining <= 0;
-      wizardCard.classList.toggle('hidden', exhausted);
-      exhaustedCard.classList.toggle('hidden', !exhausted);
-    }
+    if (wizardCard) wizardCard.classList.add('hidden');
+    if (exhaustedCard) exhaustedCard.classList.remove('hidden');
   }
 
   function renderAnnouncementBanner(enabled, text) {
@@ -751,6 +747,7 @@
     const quotaCheck = getEffectiveQuota();
     if (quotaCheck.remaining <= 0) {
       renderQuotaBanner(quotaCheck);
+      showQuotaExhaustedCard();
       showToast('Kuota minggu ini habis (maks. 3 aspirasi / 7 hari).', 'error', 4000);
       return;
     }
@@ -793,9 +790,10 @@
       showToast(cloudRes.error || 'Aspirasi mengandung kata yang tidak pantas, silakan perbaiki.', 'error', 4500);
       return;
     }
-    if (cloudRes && cloudRes.blocked === 'rate_limit') {
+    if (cloudRes && (cloudRes.blocked === 'rate_limit' || cloudRes.code === 'QUOTA_EXCEEDED')) {
       serverQuotaInfo = cloudRes.quota || { used: MAX_WEEKLY_QUOTA, limit: MAX_WEEKLY_QUOTA, remaining: 0 };
       renderQuotaBanner(serverQuotaInfo);
+      showQuotaExhaustedCard();
       submitBtn.disabled = false;
       submitBtn.textContent = prevBtnText;
       showToast(cloudRes.error || 'Batas pengiriman 3x dalam 7 hari telah tercapai.', 'error', 4500);
