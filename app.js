@@ -9,7 +9,7 @@
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzwkOLv8_7K8I9dhLp4GS8KL2jEaaO_UJY8LLEmGMNABSeCQOfcOhfLZvE7GSVRAO1NXg/exec';
   const GAS_URL_STORAGE_KEY = 'smkn20_kantin_gas_url';
   const STORAGE_KEY = 'smkn20_kantin_aspirations_v1';
-  const DRAFT_KEY = 'smkn20_kantin_draft_v1';
+  const DRAFT_KEY = 'kanspira_aspirasi_draft_v2';
   const COOLDOWN_KEY = 'smkn20_kantin_cooldown_until';
   const PIN_SESSION_KEY = 'smkn20_kantin_teacher_unlocked';
   const DASH_MOBILE_TAB_KEY = 'kanspira_dash_mobile_tab';
@@ -172,6 +172,7 @@
 
   function loadDraft() {
     try {
+      localStorage.removeItem('smkn20_kantin_draft_v1');
       const raw = localStorage.getItem(DRAFT_KEY);
       if (!raw) return false;
       const parsed = JSON.parse(raw);
