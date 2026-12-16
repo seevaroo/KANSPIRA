@@ -992,6 +992,54 @@ body.modal-open {
   gap: 10px;
 }
 
+.day-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.day-chip {
+  flex: 1 1 auto;
+  min-width: 42px;
+  padding: 7px 8px;
+  background: #FFFFFF;
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.1s ease;
+}
+
+.day-chip.active {
+  background: #FACC15;
+  box-shadow: 2px 2px 0 #111111;
+}
+
+.day-chip:active {
+  transform: translate(1px, 1px);
+}
+
+.time-range-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.time-field label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.time-field .modern-input {
+  padding: 8px 10px;
+  font-size: 0.86rem;
+}
+
 @media (min-width: 820px) {
   .admin-desktop-grid {
     grid-template-columns: 1.15fr 0.85fr;

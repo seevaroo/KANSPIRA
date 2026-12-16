@@ -155,14 +155,39 @@
                         <circle cx="12" cy="12" r="10"></circle>
                         <polyline points="12 6 12 12 16 14"></polyline>
                       </svg>
-                      <span>Tutup Otomatis Akhir Pekan</span>
+                      <span>Jadwal Operasional Otomatis</span>
                     </span>
-                    <span class="anon-desc">Otomatis tutup Jumat pukul 15.00 WIB – Minggu, buka lagi Senin.</span>
+                    <span class="anon-desc">Batasi pengisian aspirasi sesuai hari &amp; jam buka (WIB).</span>
                   </div>
-                  <label class="switch" aria-label="Aktifkan Tutup Otomatis Akhir Pekan">
-                    <input type="checkbox" id="adminWeekendToggle">
+                  <label class="switch" aria-label="Aktifkan Jadwal Operasional Otomatis">
+                    <input type="checkbox" id="adminWeekendToggle" checked>
                     <span class="slider"></span>
                   </label>
+                </div>
+
+                <div class="schedule-config-box">
+                  <span class="admin-field-label" style="margin-top:12px;">Hari Buka</span>
+                  <div id="cfgOpenDaysGroup" class="day-chips-row" role="group" aria-label="Pilih Hari Buka">
+                    <button type="button" class="day-chip active" data-day="1" aria-pressed="true">Sen</button>
+                    <button type="button" class="day-chip active" data-day="2" aria-pressed="true">Sel</button>
+                    <button type="button" class="day-chip active" data-day="3" aria-pressed="true">Rab</button>
+                    <button type="button" class="day-chip active" data-day="4" aria-pressed="true">Kam</button>
+                    <button type="button" class="day-chip active" data-day="5" aria-pressed="true">Jum</button>
+                    <button type="button" class="day-chip" data-day="6" aria-pressed="false">Sab</button>
+                    <button type="button" class="day-chip" data-day="0" aria-pressed="false">Min</button>
+                  </div>
+
+                  <span class="admin-field-label" style="margin-top:12px;">Jam Operasional WIB</span>
+                  <div class="time-range-grid">
+                    <div class="time-field">
+                      <label for="cfgOpenTime">Jam Buka</label>
+                      <input type="time" id="cfgOpenTime" class="modern-input" value="06:30">
+                    </div>
+                    <div class="time-field">
+                      <label for="cfgCloseTime">Jam Tutup</label>
+                      <input type="time" id="cfgCloseTime" class="modern-input" value="15:00">
+                    </div>
+                  </div>
                 </div>
               </div>
 

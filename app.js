@@ -671,26 +671,130 @@
 
   let currentAnnouncement = { active: false, text: '' };
   let pendingAnnouncementAutoShow = false;
-  let isWeekendClosedActive = false;
+  let isServiceClosedActive = false;
+  let currentSchedule = {
+    enabled: true,
+    open_days: '1,2,3,4,5',
+    open_time: '06:30',
+    close_time: '15:00'
+  };
 
-  function isLocalWeekendClosedWib() {
+  function checkLocalScheduleClosed(schedule) {
+    const cfg = schedule || currentSchedule;
+    if (!cfg || cfg.enabled === false) return false;
     try {
       const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: 'Asia/Jakarta',
         weekday: 'short',
         hour: '2-digit',
+        minute: '2-digit',
         hour12: false
       }).formatToParts(new Date());
+      const weekdayMap = { Sun: '0', Mon: '1', Tue: '2', Wed: '3', Thu: '4', Fri: '5', Sat: '6' };
       const weekday = parts.find((p) => p.type === 'weekday')?.value || '';
-      const hour = Number(parts.find((p) => p.type === 'hour')?.value || 0);
-      return (weekday === 'Fri' && hour >= 15) || weekday === 'Sat' || weekday === 'Sun';
+      const day = weekdayMap[weekday];
+      const hh = String(parts.find((p) => p.type === 'hour')?.value || '00').padStart(2, '0');
+      const mm = String(parts.find((p) => p.type === 'minute')?.value || '00').padStart(2, '0');
+      const currentHHmm = `${hh === '24' ? '00' : hh}:${mm}`;
+
+      const openDays = String(cfg.open_days || '1,2,3,4,5')
+        .split(',')
+        .map((d) => d.trim())
+        .filter(Boolean);
+      const openTime = String(cfg.open_time || '06:30').trim();
+      const closeTime = String(cfg.close_time || '15:00').trim();
+
+      if (!openDays.includes(day)) return true;
+      if (currentHHmm < openTime || currentHHmm >= closeTime) return true;
+      return false;
     } catch {
       return false;
     }
   }
 
-  function openWeekendClosedModal() {
-    window.location.href = pageUrl('tutup-akhir-pekan.html');
+  function formatScheduleDaysText(openDaysStr) {
+    const names = {
+      '1': 'Senin',
+      '2': 'Selasa',
+      '3': 'Rabu',
+      '4': 'Kamis',
+      '5': 'Jumat',
+      '6': 'Sabtu',
+      '0': 'Minggu'
+    };
+    const raw = String(openDaysStr || '1,2,3,4,5')
+      .split(',')
+      .map((d) => d.trim())
+      .filter((d) => names[d]);
+    if (raw.length === 0) return 'hari kerja';
+    if (raw.join(',') === '1,2,3,4,5') return 'Senin – Jumat';
+    if (raw.join(',') === '1,2,3,4,5,6') return 'Senin – Sabtu';
+    if (raw.length === 7) return 'setiap hari';
+    return raw.map((d) => names[d]).join(', ');
+  }
+
+  function renderServiceClosedCard(schedule) {
+    const cfg = schedule || currentSchedule;
+    const titleEl = document.getElementById('serviceClosedTitle');
+    const bodyEl = document.getElementById('serviceClosedBody');
+    const btnEl = document.getElementById('exitAppBtn');
+
+    if (titleEl) titleEl.textContent = 'Layanan Aspirasi Sedang Tutup';
+    if (bodyEl) {
+      const daysText = formatScheduleDaysText(cfg.open_days);
+      const openDot = String(cfg.open_time || '06:30').replace(':', '.');
+      const closeDot = String(cfg.close_time || '15:00').replace(':', '.');
+      bodyEl.textContent = `Pengisian aspirasi kantin dibuka setiap ${daysText} pukul ${openDot} – ${closeDot} WIB. Silakan kembali pada jam operasional.`;
+    }
+    if (btnEl) btnEl.classList.remove('hidden');
+  }
+
+  function openServiceClosedModal(schedule) {
+    if (document.getElementById('serviceClosedCard')) {
+      renderServiceClosedCard(schedule);
+      return;
+    }
+    window.location.replace(pageUrl('layanan-tutup.html'));
+  }
+
+  function closeServiceClosedModal() {
+    if (window.location.pathname.endsWith('layanan-tutup.html')) {
+      window.location.replace(rootUrl('index.html'));
+    }
+  }
+
+  function exitApplication() {
+    try {
+      window.close();
+    } catch {
+      // Ignore
+    }
+    try {
+      navigator.app?.exitApp?.();
+    } catch {
+      // Ignore
+    }
+    try {
+      window.Android?.closeApp?.();
+    } catch {
+      // Ignore
+    }
+    try {
+      window.Android?.exit?.();
+    } catch {
+      // Ignore
+    }
+    setTimeout(() => {
+      const titleEl = document.getElementById('serviceClosedTitle');
+      const bodyEl = document.getElementById('serviceClosedBody');
+      const btnEl = document.getElementById('exitAppBtn');
+      if (titleEl) titleEl.textContent = 'Aplikasi Telah Ditutup';
+      if (bodyEl) {
+        bodyEl.textContent =
+          'Silakan tutup tab atau jendela browser ini. Layanan akan dibuka kembali sesuai jadwal operasional.';
+      }
+      if (btnEl) btnEl.classList.add('hidden');
+    }, 250);
   }
 
   function hashAnnouncementText(str) {
@@ -881,13 +985,13 @@
     };
 
     const cloudRes = await syncPostToCloud({ action: 'create', deviceId, entry: newEntry });
-    if (cloudRes && cloudRes.blocked === 'weekend_closed') {
-      isWeekendClosedActive = true;
+    if (cloudRes && (cloudRes.blocked === 'service_closed' || cloudRes.blocked === 'weekend_closed')) {
+      isServiceClosedActive = true;
       submitBtn.disabled = false;
       submitBtn.textContent = prevBtnText;
-      openWeekendClosedModal();
+      openServiceClosedModal(currentSchedule);
       showToast(
-        cloudRes.error || 'Layanan aspirasi sedang tutup akhir pekan (Jumat 15.00 WIB – Minggu).',
+        cloudRes.error || 'Layanan aspirasi sedang tutup di luar jam operasional.',
         'error',
         4500
       );
@@ -1975,13 +2079,15 @@
       }
     });
 
-    // Redirect link "Isi Aspirasi" ke tutup-akhir-pekan.html atau kuota-habis.html
+    document.getElementById('exitAppBtn')?.addEventListener('click', exitApplication);
+
+    // Redirect link "Isi Aspirasi" ke kuota-habis.html atau tampilkan #serviceClosedModal
     document.addEventListener('click', (e) => {
       const aspLink = e.target.closest('a[href$="aspirasi.html"]');
       if (!aspLink) return;
-      if (isWeekendClosedActive) {
+      if (isServiceClosedActive) {
         e.preventDefault();
-        window.location.href = pageUrl('tutup-akhir-pekan.html');
+        openServiceClosedModal(currentSchedule);
         return;
       }
       if (getEffectiveQuota().remaining <= 0) {
@@ -1992,6 +2098,10 @@
 
     // Physical keyboard support for Sidebar Escape & PIN
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isServiceClosedActive && document.getElementById('serviceClosedModal')) {
+        e.preventDefault();
+        return;
+      }
       if (e.key === 'Escape' && document.getElementById('appSidebar')?.classList.contains('open')) {
         closeSidebar();
         return;
@@ -2139,12 +2249,23 @@
         return;
       }
 
-      isWeekendClosedActive = Boolean(json.weekend_closed);
-      if (isWeekendClosedActive && document.getElementById('wizardCard')) {
-        window.location.replace(pageUrl('tutup-akhir-pekan.html'));
-        return;
+      if (json.schedule) {
+        currentSchedule = json.schedule;
+        try {
+          localStorage.setItem('kanspira_last_schedule', JSON.stringify(json.schedule));
+        } catch {
+          // Ignore storage error
+        }
       }
-      if (!isWeekendClosedActive && path.endsWith('tutup-akhir-pekan.html')) {
+      isServiceClosedActive = Boolean(json.service_closed);
+      if (isServiceClosedActive) {
+        if (document.getElementById('serviceClosedCard')) {
+          renderServiceClosedCard(currentSchedule);
+        } else if (document.getElementById('studentView') || document.getElementById('wizardCard')) {
+          window.location.replace(pageUrl('layanan-tutup.html'));
+          return;
+        }
+      } else if (path.endsWith('layanan-tutup.html')) {
         window.location.replace(rootUrl('index.html'));
         return;
       }
@@ -2188,24 +2309,62 @@
       }
     };
 
-    const updateAdminStatusBadge = (isMaint, isWeekendClosed) => {
+    const updateAdminStatusBadge = (isMaint, isServiceClosed) => {
       const liveBadge = document.getElementById('adminLiveStatusBadge');
       if (!liveBadge) return;
       liveBadge.classList.remove('is-warning', 'is-danger');
       if (isMaint) {
         liveBadge.textContent = '● MAINTENANCE';
         liveBadge.classList.add('is-danger');
-      } else if (isWeekendClosed) {
-        liveBadge.textContent = '● TUTUP AKHIR PEKAN';
+      } else if (isServiceClosed) {
+        liveBadge.textContent = '● TUTUP JADWAL';
         liveBadge.classList.add('is-warning');
       } else {
         liveBadge.textContent = '● NORMAL';
       }
     };
 
+    const getAdminSchedulePayload = () => {
+      const enabled = Boolean(document.getElementById('adminWeekendToggle')?.checked);
+      const selectedDays = Array.from(document.querySelectorAll('#cfgOpenDaysGroup .day-chip.active'))
+        .map((btn) => btn.dataset.day)
+        .filter((d) => typeof d !== 'undefined');
+      const openDays = selectedDays.join(',');
+      const openTime = String(document.getElementById('cfgOpenTime')?.value || '06:30').trim();
+      const closeTime = String(document.getElementById('cfgCloseTime')?.value || '15:00').trim();
+      return {
+        scheduleEnabled: enabled,
+        openDays,
+        openTime,
+        closeTime
+      };
+    };
+
+    const applyAdminScheduleUI = (schedule) => {
+      const cfg = schedule || currentSchedule;
+      const weekendToggle = document.getElementById('adminWeekendToggle');
+      if (weekendToggle) {
+        weekendToggle.checked = typeof cfg.enabled === 'boolean' ? cfg.enabled : true;
+      }
+      const activeSet = new Set(
+        String(cfg.open_days || '1,2,3,4,5')
+          .split(',')
+          .map((d) => d.trim())
+          .filter(Boolean)
+      );
+      document.querySelectorAll('#cfgOpenDaysGroup .day-chip').forEach((btn) => {
+        const isActive = activeSet.has(String(btn.dataset.day));
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+      const openTimeEl = document.getElementById('cfgOpenTime');
+      const closeTimeEl = document.getElementById('cfgCloseTime');
+      if (openTimeEl && cfg.open_time) openTimeEl.value = cfg.open_time;
+      if (closeTimeEl && cfg.close_time) closeTimeEl.value = cfg.close_time;
+    };
+
     const loadAdminMaintStatus = async () => {
       const toggle = document.getElementById('adminMaintToggle');
-      const weekendToggle = document.getElementById('adminWeekendToggle');
       const statusText = document.getElementById('adminMaintStatusText');
       const liveBadge = document.getElementById('adminLiveStatusBadge');
       const annToggle = document.getElementById('adminAnnounceToggle');
@@ -2230,16 +2389,16 @@
           throw new Error(json?.error || 'Server error');
         }
         const isMaint = Boolean(json?.maintenance);
-        const isWeekendClosed = Boolean(json?.weekend_closed);
+        const isServiceClosed = Boolean(json?.service_closed);
         toggle.checked = isMaint;
-        if (weekendToggle) {
-          weekendToggle.checked =
-            typeof json?.weekendCloseEnabled === 'boolean' ? json.weekendCloseEnabled : true;
+        if (json?.schedule) {
+          currentSchedule = json.schedule;
         }
+        applyAdminScheduleUI(currentSchedule);
         statusText.textContent = isMaint
           ? 'Aktif — Pengunjung diarahkan ke halaman maintenance.'
           : 'Nonaktif — Aplikasi berjalan normal.';
-        updateAdminStatusBadge(isMaint, isWeekendClosed);
+        updateAdminStatusBadge(isMaint, isServiceClosed);
 
         if (annToggle) annToggle.checked = Boolean(json?.announcementEnabled);
         if (annText) annText.value = String(json?.announcementText || '');
@@ -2330,6 +2489,14 @@
       showToast('Control Panel dikunci 🔒');
     });
 
+    document.getElementById('cfgOpenDaysGroup')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.day-chip');
+      if (!btn) return;
+      const next = !btn.classList.contains('active');
+      btn.classList.toggle('active', next);
+      btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+    });
+
     document.getElementById('adminMaintToggle')?.addEventListener('change', async (e) => {
       const nextVal = e.target.checked;
       const statusText = document.getElementById('adminMaintStatusText');
@@ -2340,7 +2507,16 @@
         statusText.textContent = nextVal
           ? 'Aktif — Pengunjung diarahkan ke halaman maintenance.'
           : 'Nonaktif — Aplikasi berjalan normal.';
-        updateAdminStatusBadge(nextVal, isLocalWeekendClosedWib() && Boolean(document.getElementById('adminWeekendToggle')?.checked));
+        const sched = getAdminSchedulePayload();
+        updateAdminStatusBadge(
+          nextVal,
+          checkLocalScheduleClosed({
+            enabled: sched.scheduleEnabled,
+            open_days: sched.openDays,
+            open_time: sched.openTime,
+            close_time: sched.closeTime
+          })
+        );
         showToast(nextVal ? 'Mode Maintenance aktif' : 'Aplikasi normal kembali', 'success');
       } else {
         e.target.checked = !nextVal;
@@ -2352,14 +2528,30 @@
     document.getElementById('adminWeekendToggle')?.addEventListener('change', async (e) => {
       const nextVal = e.target.checked;
       const pin = sessionStorage.getItem(ADMIN_PIN_KEY) || '';
-      const res = await syncPostToCloud({ action: 'saveConfig', pin, weekendCloseEnabled: nextVal });
+      const sched = getAdminSchedulePayload();
+      const res = await syncPostToCloud({
+        action: 'saveConfig',
+        pin,
+        scheduleEnabled: nextVal,
+        openDays: sched.openDays,
+        openTime: sched.openTime,
+        closeTime: sched.closeTime
+      });
       if (res && (res.ok || res.opaque)) {
         const isMaint = Boolean(document.getElementById('adminMaintToggle')?.checked);
-        updateAdminStatusBadge(isMaint, nextVal && isLocalWeekendClosedWib());
-        showToast(nextVal ? 'Tutup akhir pekan diaktifkan' : 'Tutup akhir pekan dimatikan', 'success');
+        updateAdminStatusBadge(
+          isMaint,
+          checkLocalScheduleClosed({
+            enabled: nextVal,
+            open_days: sched.openDays,
+            open_time: sched.openTime,
+            close_time: sched.closeTime
+          })
+        );
+        showToast(nextVal ? 'Jadwal operasional diaktifkan' : 'Jadwal operasional dimatikan', 'success');
       } else {
         e.target.checked = !nextVal;
-        showToast('Gagal menyimpan jadwal akhir pekan', 'error');
+        showToast('Gagal menyimpan jadwal operasional', 'error');
       }
     });
 
@@ -2369,7 +2561,7 @@
       btn.disabled = true;
       btn.textContent = 'Menyimpan...';
       const pin = sessionStorage.getItem(ADMIN_PIN_KEY) || '';
-      const weekendCloseEnabled = Boolean(document.getElementById('adminWeekendToggle')?.checked);
+      const sched = getAdminSchedulePayload();
       const announcementEnabled = Boolean(document.getElementById('adminAnnounceToggle')?.checked);
       const announcementText = String(document.getElementById('adminAnnounceText')?.value || '').trim();
       const badWords = String(document.getElementById('adminBadWordsInput')?.value || '').trim();
@@ -2377,7 +2569,10 @@
       const res = await syncPostToCloud({
         action: 'saveConfig',
         pin,
-        weekendCloseEnabled,
+        scheduleEnabled: sched.scheduleEnabled,
+        openDays: sched.openDays,
+        openTime: sched.openTime,
+        closeTime: sched.closeTime,
         announcementEnabled,
         announcementText,
         badWords
@@ -2385,6 +2580,16 @@
       btn.disabled = false;
       btn.textContent = prevText;
       if (res && (res.ok || res.opaque)) {
+        const isMaint = Boolean(document.getElementById('adminMaintToggle')?.checked);
+        updateAdminStatusBadge(
+          isMaint,
+          checkLocalScheduleClosed({
+            enabled: sched.scheduleEnabled,
+            open_days: sched.openDays,
+            open_time: sched.openTime,
+            close_time: sched.closeTime
+          })
+        );
         showToast('Konfigurasi tersimpan ✓', 'success');
       } else {
         showToast('Gagal menyimpan konfigurasi', 'error');
@@ -2513,9 +2718,23 @@
 
     initOfflineMonitor();
     initAdminControlPanel();
-    isWeekendClosedActive = isLocalWeekendClosedWib();
-    if (isWeekendClosedActive && document.getElementById('wizardCard')) {
-      window.location.replace(pageUrl('tutup-akhir-pekan.html'));
+    try {
+      const cachedSched = JSON.parse(localStorage.getItem('kanspira_last_schedule') || 'null');
+      if (cachedSched && typeof cachedSched === 'object') {
+        currentSchedule = cachedSched;
+      }
+    } catch {
+      // Ignore parse error
+    }
+    isServiceClosedActive = checkLocalScheduleClosed(currentSchedule);
+    if (document.getElementById('serviceClosedCard')) {
+      renderServiceClosedCard(currentSchedule);
+    } else if (
+      (!getGasUrl() || !navigator.onLine) &&
+      isServiceClosedActive &&
+      (document.getElementById('studentView') || document.getElementById('wizardCard'))
+    ) {
+      window.location.replace(pageUrl('layanan-tutup.html'));
       return;
     }
     checkCloudMaintenance();
