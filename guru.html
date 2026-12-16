@@ -261,20 +261,24 @@
     </section>
   </main>
 
-  <!-- PWA Install Bottom Sheet -->
-  <div id="pwaInstallSheet" class="pwa-bottom-sheet hidden" role="dialog" aria-modal="false" aria-labelledby="pwaSheetTitle">
-    <div class="pwa-sheet-card">
-      <div class="pwa-sheet-top">
-        <img src="./icons/icon.svg" alt="Ikon KANSPIRA Guru" class="pwa-sheet-icon" width="46" height="46">
-        <div class="pwa-sheet-text">
-          <h3 id="pwaSheetTitle" class="pwa-sheet-title">Pasang Dashboard Guru</h3>
-          <p class="pwa-sheet-desc">Akses lebih cepat langsung dari layar utama tanpa buka browser.</p>
-        </div>
+  <!-- PWA Center Install Modal -->
+  <div id="pwaInstallModal" class="pwa-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle">
+    <div class="pwa-modal-card">
+      <img src="./icons/icon.svg" alt="Ikon KANSPIRA Guru" class="pwa-modal-icon" width="72" height="72">
+      <h3 id="pwaModalTitle" class="pwa-modal-title">Install KANSPIRA Guru</h3>
+      <span class="pwa-modal-badge">Aplikasi Ringan • Tanpa Play Store</span>
+      <ul class="pwa-modal-benefits">
+        <li><span class="pwa-check-badge" aria-hidden="true">✓</span><span>Akses 1-klik langsung dari layar utama HP</span></li>
+        <li><span class="pwa-check-badge" aria-hidden="true">✓</span><span>Tampilan layar penuh seperti aplikasi native</span></li>
+        <li><span class="pwa-check-badge" aria-hidden="true">✓</span><span>Hemat kuota &amp; tetap cepat dibuka</span></li>
+      </ul>
+      <div id="pwaManualSteps" class="pwa-manual-steps hidden">
+        <strong>Cara Pasang Manual:</strong>
+        1. Ketuk ikon Bagikan / Menu titik tiga<br>
+        2. Pilih <em>Tambahkan ke Layar Utama</em>
       </div>
-      <div class="pwa-sheet-actions">
-        <button type="button" id="pwaDismissBtn" class="pwa-btn-later">Nanti</button>
-        <button type="button" id="pwaInstallNowBtn" class="pwa-btn-install">Pasang Sekarang</button>
-      </div>
+      <button type="button" id="pwaInstallNowBtn" class="pwa-modal-install-btn">Pasang Sekarang</button>
+      <button type="button" id="pwaDismissBtn" class="pwa-modal-dismiss-btn">Nanti saja, lanjut di browser</button>
     </div>
   </div>
 

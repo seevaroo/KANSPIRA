@@ -396,121 +396,165 @@ select,
   color: var(--ink);
 }
 
-/* ==================== PWA BOTTOM SHEET MODAL ==================== */
-.pwa-bottom-sheet {
+/* ==================== PWA CENTER INSTALL MODAL ==================== */
+.pwa-modal-overlay {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   z-index: 950;
-  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  background: rgba(0, 0, 0, 0.6);
   display: flex;
+  align-items: center;
   justify-content: center;
-  pointer-events: none;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.24s ease;
 }
 
-.pwa-bottom-sheet.hidden {
+.pwa-modal-overlay.hidden {
   display: none !important;
 }
 
-.pwa-sheet-card {
-  pointer-events: auto;
-  width: 100%;
-  max-width: 460px;
-  background: var(--surface);
-  border: 3px solid var(--ink);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 -2px 0 var(--ink), 6px 6px 0 var(--ink);
-  padding: 16px 18px;
-  transform: translateY(115%);
-  opacity: 0;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-}
-
-.pwa-bottom-sheet.show .pwa-sheet-card {
-  transform: translateY(0);
+.pwa-modal-overlay.show {
   opacity: 1;
 }
 
-.pwa-sheet-top {
+.pwa-modal-card {
+  width: 100%;
+  max-width: 380px;
+  background: #FAF8F1;
+  border: 3px solid #111111;
+  border-radius: var(--radius-lg);
+  box-shadow: 6px 6px 0 #111111;
+  padding: 24px 20px 20px;
+  text-align: center;
+  transform: scale(0.92) translateY(12px);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pwa-modal-overlay.show .pwa-modal-card {
+  transform: scale(1) translateY(0);
+}
+
+.pwa-modal-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 14px;
+  display: block;
+  border-radius: 16px;
+  border: 3px solid #111111;
+  box-shadow: 4px 4px 0 #111111;
+  background: #ffffff;
+}
+
+.pwa-modal-title {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 800;
+  color: #111111;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+
+.pwa-modal-badge {
+  display: inline-block;
+  background: var(--mint-soft);
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  margin-bottom: 16px;
+}
+
+.pwa-modal-benefits {
+  list-style: none;
+  text-align: left;
+  background: #ffffff;
+  border: 2px solid #111111;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pwa-modal-benefits li {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.pwa-sheet-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  border: 2.5px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
-  flex-shrink: 0;
-  background: var(--surface);
-}
-
-.pwa-sheet-text {
-  min-width: 0;
-}
-
-.pwa-sheet-title {
-  font-family: var(--font-display);
-  font-size: 1.02rem;
-  font-weight: 800;
-  color: var(--ink);
-  line-height: 1.25;
-  margin-bottom: 4px;
-}
-
-.pwa-sheet-desc {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  line-height: 1.4;
-}
-
-.pwa-sheet-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.pwa-btn-later {
-  flex: 0 0 auto;
-  border: var(--border);
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 800;
+  gap: 8px;
   font-size: 0.84rem;
-  padding: 10px 16px;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1.35;
+}
+
+.pwa-check-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  background: #FACC15;
+  border: 2px solid #111111;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.pwa-manual-steps {
+  background: #FEF3C7;
+  border: 2px dashed #111111;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  text-align: left;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1.45;
+}
+
+.pwa-manual-steps strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.84rem;
+}
+
+.pwa-modal-install-btn {
+  width: 100%;
+  background: #FACC15;
+  color: #111111;
+  border: 3px solid #111111;
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
-}
-
-.pwa-btn-later:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
-}
-
-.pwa-btn-install {
-  flex: 1;
-  border: var(--border);
-  background: var(--yellow);
-  color: var(--ink);
+  box-shadow: 4px 4px 0 #111111;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
   font-weight: 800;
-  font-size: 0.86rem;
-  padding: 10px 16px;
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
+  padding: 12px 16px;
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
+  margin-bottom: 10px;
 }
 
-.pwa-btn-install:active {
+.pwa-modal-install-btn:active {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
+  box-shadow: 2px 2px 0 #111111;
+}
+
+.pwa-modal-dismiss-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ==================== MAIN CONTAINER ==================== */

@@ -1632,10 +1632,11 @@
       }
     });
 
-    // PWA Install Bottom Sheet
-    const installSheet = document.getElementById('pwaInstallSheet');
+    // PWA Center Install Modal
+    const installModal = document.getElementById('pwaInstallModal');
     const installNowBtn = document.getElementById('pwaInstallNowBtn');
     const dismissInstallBtn = document.getElementById('pwaDismissBtn');
+    const manualStepsBox = document.getElementById('pwaManualSteps');
     const PWA_DISMISS_KEY = 'kanspira_pwa_install_dismissed';
     const pageLoadedAt = Date.now();
 
@@ -1643,49 +1644,67 @@
       return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     }
 
-    function hideInstallSheet() {
-      if (!installSheet) return;
-      installSheet.classList.remove('show');
-      setTimeout(() => installSheet.classList.add('hidden'), 260);
+    function openInstallModal() {
+      if (!installModal || isAppStandalone() || sessionStorage.getItem(PWA_DISMISS_KEY) === '1') {
+        return;
+      }
+      if (deferredPrompt) {
+        if (manualStepsBox) manualStepsBox.classList.add('hidden');
+        if (installNowBtn) installNowBtn.classList.remove('hidden');
+      } else {
+        if (manualStepsBox) manualStepsBox.classList.remove('hidden');
+        if (installNowBtn) installNowBtn.classList.add('hidden');
+      }
+      installModal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        installModal.classList.add('show');
+      });
     }
 
-    if (installSheet) {
+    function hideInstallModal() {
+      if (!installModal) return;
+      installModal.classList.remove('show');
+      setTimeout(() => installModal.classList.add('hidden'), 240);
+    }
+
+    if (installModal) {
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
+        if (manualStepsBox) manualStepsBox.classList.add('hidden');
+        if (installNowBtn) installNowBtn.classList.remove('hidden');
 
-        if (isAppStandalone() || sessionStorage.getItem(PWA_DISMISS_KEY) === '1') {
-          return;
+        if (!isAppStandalone() && sessionStorage.getItem(PWA_DISMISS_KEY) !== '1') {
+          const elapsed = Date.now() - pageLoadedAt;
+          const delay = Math.max(0, 1500 - elapsed);
+          setTimeout(openInstallModal, delay);
         }
-
-        const elapsed = Date.now() - pageLoadedAt;
-        const delay = Math.max(0, 1500 - elapsed);
-        setTimeout(() => {
-          if (!deferredPrompt || isAppStandalone() || sessionStorage.getItem(PWA_DISMISS_KEY) === '1') {
-            return;
-          }
-          installSheet.classList.remove('hidden');
-          requestAnimationFrame(() => {
-            installSheet.classList.add('show');
-          });
-        }, delay);
       });
+
+      // Fallback untuk iOS Safari / browser tanpa beforeinstallprompt
+      if (!isAppStandalone() && sessionStorage.getItem(PWA_DISMISS_KEY) !== '1') {
+        setTimeout(() => {
+          if (!deferredPrompt) {
+            openInstallModal();
+          }
+        }, 1500);
+      }
 
       window.addEventListener('appinstalled', () => {
         deferredPrompt = null;
-        hideInstallSheet();
+        hideInstallModal();
       });
 
       if (installNowBtn) {
         installNowBtn.addEventListener('click', async () => {
           if (!deferredPrompt) {
-            hideInstallSheet();
+            if (manualStepsBox) manualStepsBox.classList.remove('hidden');
             return;
           }
           deferredPrompt.prompt();
           const choice = await deferredPrompt.userChoice;
           deferredPrompt = null;
-          hideInstallSheet();
+          hideInstallModal();
           if (choice && choice.outcome === 'accepted') {
             showToast('Aplikasi berhasil dipasang! 🎉', 'success');
           }
@@ -1695,9 +1714,16 @@
       if (dismissInstallBtn) {
         dismissInstallBtn.addEventListener('click', () => {
           sessionStorage.setItem(PWA_DISMISS_KEY, '1');
-          hideInstallSheet();
+          hideInstallModal();
         });
       }
+
+      installModal.addEventListener('click', (e) => {
+        if (e.target === installModal) {
+          sessionStorage.setItem(PWA_DISMISS_KEY, '1');
+          hideInstallModal();
+        }
+      });
     }
   }
 
