@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kantin-smkn20-v65';
+const CACHE_NAME = 'kantin-smkn20-v67';
 const APP_SHELL = [
   './',
   './index.html',
@@ -50,6 +50,14 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Anti-cache: jangan pernah cache API Google Apps Script
+  if (
+    url.hostname.includes('script.google.com') ||
+    url.hostname.includes('script.googleusercontent.com')
+  ) {
+    return;
+  }
 
   // Navigation requests: network-first, then cached page, then offline.html
   if (request.mode === 'navigate') {

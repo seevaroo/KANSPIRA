@@ -12,8 +12,14 @@
   const DRAFT_KEY = 'kanspira_aspirasi_draft_v2';
   const COOLDOWN_KEY = 'smkn20_kantin_cooldown_until';
   const PIN_SESSION_KEY = 'smkn20_kantin_teacher_unlocked';
+  const TEACHER_PIN_KEY = 'smkn20_kantin_teacher_pin';
+  const ADMIN_SESSION_KEY = 'kanspira_admin_unlocked';
+  const ADMIN_PIN_KEY = 'kanspira_admin_pin';
   const DASH_MOBILE_TAB_KEY = 'kanspira_dash_mobile_tab';
-  const TEACHER_PIN = '2020';
+  const DEVICE_ID_KEY = 'kanspira_device_id';
+  const QUOTA_TIMESTAMPS_KEY = 'kanspira_quota_timestamps';
+  const MAX_WEEKLY_QUOTA = 3;
+  const WEEKLY_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
   const COOLDOWN_SECONDS = 30;
   const ARCHIVE_MS = 30 * 24 * 60 * 60 * 1000;
   const MONTH_NAMES = [
@@ -86,6 +92,8 @@
   let cooldownTimer = null;
   let pinBuffer = '';
   let deferredPrompt = null;
+  let cachedDeviceId = '';
+  let serverQuotaInfo = null;
 
   const wizardData = createEmptyWizardData();
   const feedFilters = {
@@ -469,22 +477,30 @@
 
     const update = () => {
       const rem = getRemainingCooldown();
-      const banner = document.getElementById('cooldownBanner');
-      const secEl = document.getElementById('cooldownSeconds');
+      const q = getEffectiveQuota();
       const submitBtn = document.getElementById('submitAspirationBtn');
       const anotherBtn = document.getElementById('sendAnotherBtn');
+      if (!submitBtn || !anotherBtn) return;
+
+      if (q.remaining <= 0) {
+        submitBtn.disabled = true;
+        anotherBtn.disabled = true;
+        anotherBtn.textContent = `Kuota Minggu Ini Habis (0/${q.limit})`;
+        if (cooldownTimer) {
+          clearInterval(cooldownTimer);
+          cooldownTimer = null;
+        }
+        return;
+      }
 
       if (rem > 0) {
-        banner.classList.remove('hidden');
-        secEl.textContent = String(rem);
         submitBtn.disabled = true;
         anotherBtn.disabled = true;
         anotherBtn.textContent = `Tunggu ${rem} detik...`;
       } else {
-        banner.classList.add('hidden');
         submitBtn.disabled = false;
         anotherBtn.disabled = false;
-        anotherBtn.textContent = 'Isi Aspirasi Lagi';
+        anotherBtn.textContent = 'Kirim Aspirasi Lagi';
         if (cooldownTimer) {
           clearInterval(cooldownTimer);
           cooldownTimer = null;
@@ -493,7 +509,7 @@
     };
 
     update();
-    if (getRemainingCooldown() > 0) {
+    if (getRemainingCooldown() > 0 && getEffectiveQuota().remaining > 0) {
       cooldownTimer = setInterval(update, 1000);
     }
   }
@@ -515,20 +531,176 @@
     }
   }
 
+  function openDeviceDb() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) {
+        reject(new Error('No IndexedDB'));
+        return;
+      }
+      const req = indexedDB.open('kanspira_db', 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('meta')) {
+          db.createObjectStore('meta');
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbGetDeviceId() {
+    try {
+      const db = await openDeviceDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction('meta', 'readonly');
+        const getReq = tx.objectStore('meta').get('device_id');
+        getReq.onsuccess = () => resolve(String(getReq.result || ''));
+        getReq.onerror = () => resolve('');
+      });
+    } catch {
+      return '';
+    }
+  }
+
+  async function idbSetDeviceId(val) {
+    try {
+      const db = await openDeviceDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction('meta', 'readwrite');
+        tx.objectStore('meta').put(val, 'device_id');
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch {
+      // Ignore IndexedDB write errors
+    }
+  }
+
+  async function getOrCreateDeviceId() {
+    if (cachedDeviceId) return cachedDeviceId;
+    let id = '';
+    try {
+      id = String(localStorage.getItem(DEVICE_ID_KEY) || '').trim();
+    } catch {
+      id = '';
+    }
+    if (!id) {
+      id = await idbGetDeviceId();
+    }
+    if (!id) {
+      id = (window.crypto && typeof window.crypto.randomUUID === 'function')
+        ? `dev-${window.crypto.randomUUID()}`
+        : `dev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+    cachedDeviceId = id;
+    try {
+      localStorage.setItem(DEVICE_ID_KEY, id);
+    } catch {
+      // Ignore localStorage error
+    }
+    await idbSetDeviceId(id);
+    return id;
+  }
+
+  function getLocalQuotaInfo() {
+    const cutoff = Date.now() - WEEKLY_WINDOW_MS;
+    let list = [];
+    try {
+      const raw = JSON.parse(localStorage.getItem(QUOTA_TIMESTAMPS_KEY) || '[]');
+      if (Array.isArray(raw)) {
+        list = raw.map(Number).filter((ts) => Number.isFinite(ts) && ts >= cutoff);
+      }
+      localStorage.setItem(QUOTA_TIMESTAMPS_KEY, JSON.stringify(list));
+    } catch {
+      list = [];
+    }
+    const used = list.length;
+    return {
+      used,
+      limit: MAX_WEEKLY_QUOTA,
+      remaining: Math.max(0, MAX_WEEKLY_QUOTA - used)
+    };
+  }
+
+  function recordLocalSubmissionTimestamp(ts) {
+    const cutoff = Date.now() - WEEKLY_WINDOW_MS;
+    let list = [];
+    try {
+      const raw = JSON.parse(localStorage.getItem(QUOTA_TIMESTAMPS_KEY) || '[]');
+      if (Array.isArray(raw)) {
+        list = raw.map(Number).filter((v) => Number.isFinite(v) && v >= cutoff);
+      }
+      list.push(Number(ts || Date.now()));
+      localStorage.setItem(QUOTA_TIMESTAMPS_KEY, JSON.stringify(list));
+    } catch {
+      // Ignore storage error
+    }
+  }
+
+  function getEffectiveQuota() {
+    const local = getLocalQuotaInfo();
+    if (!serverQuotaInfo) return local;
+    const remaining = Math.min(local.remaining, Number(serverQuotaInfo.remaining ?? local.remaining));
+    const used = Math.max(local.used, Number(serverQuotaInfo.used ?? local.used));
+    return { used, limit: MAX_WEEKLY_QUOTA, remaining };
+  }
+
+  function renderQuotaBanner(quotaInfo) {
+    const q = quotaInfo || getEffectiveQuota();
+    const successQuotaEl = document.getElementById('successQuotaInfo');
+    if (successQuotaEl) {
+      successQuotaEl.textContent = `Sisa kuota minggu ini: ${q.remaining}/${q.limit}`;
+      successQuotaEl.classList.toggle('quota-empty', q.remaining <= 0);
+    }
+
+    const wizardCard = document.getElementById('wizardCard');
+    const exhaustedCard = document.getElementById('quotaExhaustedCard');
+    const successCard = document.getElementById('studentSuccess');
+    const isOnSuccessScreen = successCard && !successCard.classList.contains('hidden');
+
+    if (wizardCard && exhaustedCard && !isOnSuccessScreen) {
+      const exhausted = q.remaining <= 0;
+      wizardCard.classList.toggle('hidden', exhausted);
+      exhaustedCard.classList.toggle('hidden', !exhausted);
+    }
+  }
+
+  function renderAnnouncementBanner(enabled, text) {
+    const el = document.getElementById('announcementBanner');
+    if (!el) return;
+    const cleanText = String(text || '').trim();
+    if (enabled && cleanText) {
+      el.innerHTML = `<span class="announcement-badge">Pengumuman</span><span class="selectable-text">${escapeHtml(cleanText)}</span>`;
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+    }
+  }
+
   async function syncFetchAspirations(showNotice = false) {
     const url = getGasUrl();
     updateSyncBadge();
-    if (!url) return false;
+    const pin = sessionStorage.getItem(TEACHER_PIN_KEY) || '';
+    if (!url || !pin) return false;
 
     try {
-      const resp = await fetch(`${url}?t=${Date.now()}`, { method: 'GET' });
-      const json = await resp.json();
+      const json = await syncPostToCloud({ action: 'getAspirations', pin });
       if (json && json.ok && Array.isArray(json.data)) {
         aspirations = json.data;
         saveAspirations();
         renderDashboard();
+        if (typeof json.announcementEnabled !== 'undefined') {
+          renderAnnouncementBanner(json.announcementEnabled, json.announcementText);
+        }
         if (showNotice) showToast('Data tersinkronkan ✓', 'success');
         return true;
+      }
+      if (json && json.unauthorized) {
+        sessionStorage.removeItem(PIN_SESSION_KEY);
+        sessionStorage.removeItem(TEACHER_PIN_KEY);
+        checkTeacherAuth();
       }
       throw new Error(json?.error || 'Respons tidak valid');
     } catch {
@@ -542,8 +714,9 @@
     if (!url) return { ok: false, skipped: true };
 
     try {
-      const resp = await fetch(url, {
+      const resp = await fetch(`${url}?t=${Date.now()}`, {
         method: 'POST',
+        cache: 'no-store',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
@@ -575,12 +748,20 @@
       showToast(`Tunggu ${getRemainingCooldown()} detik lagi!`, 'error');
       return;
     }
+    const quotaCheck = getEffectiveQuota();
+    if (quotaCheck.remaining <= 0) {
+      renderQuotaBanner(quotaCheck);
+      showToast('Kuota minggu ini habis (maks. 3 aspirasi / 7 hari).', 'error', 4000);
+      return;
+    }
     if (!validateStep(3)) return;
 
     const submitBtn = document.getElementById('submitAspirationBtn');
     const prevBtnText = submitBtn.textContent;
     submitBtn.disabled = true;
     submitBtn.textContent = 'Mengirim... ⏳';
+
+    const deviceId = await getOrCreateDeviceId();
 
     wizardData.menuSuggestion = document.getElementById('menuSuggestion').value.trim();
     wizardData.notes = document.getElementById('notesInput').value.trim();
@@ -601,16 +782,36 @@
       anonymous: wizardData.anonymous,
       authorName: wizardData.authorName,
       createdAt: Date.now(),
-      evaluated: false
+      evaluated: false,
+      deviceId
     };
 
-    const cloudRes = await syncPostToCloud({ action: 'create', entry: newEntry });
+    const cloudRes = await syncPostToCloud({ action: 'create', deviceId, entry: newEntry });
+    if (cloudRes && cloudRes.blocked === 'bad_words') {
+      submitBtn.disabled = false;
+      submitBtn.textContent = prevBtnText;
+      showToast(cloudRes.error || 'Aspirasi mengandung kata yang tidak pantas, silakan perbaiki.', 'error', 4500);
+      return;
+    }
+    if (cloudRes && cloudRes.blocked === 'rate_limit') {
+      serverQuotaInfo = cloudRes.quota || { used: MAX_WEEKLY_QUOTA, limit: MAX_WEEKLY_QUOTA, remaining: 0 };
+      renderQuotaBanner(serverQuotaInfo);
+      submitBtn.disabled = false;
+      submitBtn.textContent = prevBtnText;
+      showToast(cloudRes.error || 'Batas pengiriman 3x dalam 7 hari telah tercapai.', 'error', 4500);
+      return;
+    }
     if (!cloudRes.skipped && !cloudRes.ok) {
       showToast('Tersimpan lokal, server sibuk', 'error');
     }
 
     aspirations.unshift(newEntry);
     saveAspirations();
+    recordLocalSubmissionTimestamp(newEntry.createdAt);
+    if (cloudRes && cloudRes.quota) {
+      serverQuotaInfo = cloudRes.quota;
+    }
+    renderQuotaBanner(getEffectiveQuota());
     clearDraft();
     submitBtn.textContent = prevBtnText;
     startCooldown();
@@ -638,7 +839,10 @@
 
   // ==================== TEACHER PIN AUTH ====================
   function isTeacherUnlocked() {
-    return sessionStorage.getItem(PIN_SESSION_KEY) === '1';
+    return (
+      sessionStorage.getItem(PIN_SESSION_KEY) === '1' &&
+      Boolean(sessionStorage.getItem(TEACHER_PIN_KEY))
+    );
   }
 
   function checkTeacherAuth() {
@@ -663,7 +867,7 @@
     });
   }
 
-  function handlePinInput(key) {
+  async function handlePinInput(key) {
     const errorEl = document.getElementById('pinError');
     const dotsEl = document.getElementById('pinDots');
     errorEl.textContent = '';
@@ -684,12 +888,23 @@
     updatePinDots();
 
     if (pinBuffer.length === 4) {
-      if (pinBuffer === TEACHER_PIN) {
+      const enteredPin = pinBuffer;
+      const url = getGasUrl();
+      if (!url) {
+        errorEl.textContent = 'URL Google Apps Script belum dikonfigurasi.';
+        pinBuffer = '';
+        updatePinDots();
+        return;
+      }
+      errorEl.textContent = 'Memverifikasi PIN... ⏳';
+      const res = await syncPostToCloud({ action: 'verifyPin', role: 'teacher', pin: enteredPin });
+      if (res && res.ok && res.valid) {
         sessionStorage.setItem(PIN_SESSION_KEY, '1');
+        sessionStorage.setItem(TEACHER_PIN_KEY, enteredPin);
         showToast('Akses guru terbuka ✓', 'success');
         checkTeacherAuth();
       } else {
-        errorEl.textContent = 'PIN salah. Coba lagi (Default: 2020).';
+        errorEl.textContent = 'PIN salah atau server tidak merespons.';
         dotsEl.classList.remove('shake');
         void dotsEl.offsetWidth;
         dotsEl.classList.add('shake');
@@ -1529,6 +1744,7 @@
       // Teacher Dashboard actions
       document.getElementById('lockDashBtn').addEventListener('click', () => {
         sessionStorage.removeItem(PIN_SESSION_KEY);
+        sessionStorage.removeItem(TEACHER_PIN_KEY);
         checkTeacherAuth();
         showToast('Dashboard dikunci 🔒');
       });
@@ -1553,7 +1769,10 @@
           aspirations = [];
           saveAspirations();
           renderDashboard();
-          await syncPostToCloud({ action: 'clearAll' });
+          await syncPostToCloud({
+            action: 'clearAll',
+            pin: sessionStorage.getItem(TEACHER_PIN_KEY) || ''
+          });
           showToast('Semua data dikosongkan');
         }
       });
@@ -1621,6 +1840,7 @@
         );
         const cloudRes = await syncPostToCloud({
           action: 'toggleEvaluated',
+          pin: sessionStorage.getItem(TEACHER_PIN_KEY) || '',
           id,
           evaluated: target.evaluated,
           evaluatedAt: target.evaluatedAt
@@ -1757,15 +1977,27 @@
     if (!url || !navigator.onLine) return;
 
     try {
-      const resp = await fetch(`${url}?action=config&t=${Date.now()}`, { method: 'GET' });
+      const deviceId = await getOrCreateDeviceId();
+      const resp = await fetch(
+        `${url}?action=config&deviceId=${encodeURIComponent(deviceId)}&t=${Date.now()}`,
+        { method: 'GET', cache: 'no-store' }
+      );
       const json = await resp.json();
       if (!json || !json.ok) return;
 
       const isMaint = Boolean(json.maintenance) || MAINTENANCE_MODE;
       if (isMaint && !path.endsWith('maintenance.html')) {
         window.location.replace('./maintenance.html');
+        return;
       } else if (!isMaint && path.endsWith('maintenance.html')) {
         window.location.replace('./index.html');
+        return;
+      }
+
+      renderAnnouncementBanner(json.announcementEnabled, json.announcementText);
+      if (json.quota) {
+        serverQuotaInfo = json.quota;
+        renderQuotaBanner(getEffectiveQuota());
       }
     } catch {
       // Ignore network errors silently
@@ -1777,14 +2009,15 @@
     const content = document.getElementById('adminControlContent');
     if (!pinGate || !content) return;
 
-    const ADMIN_KEY = 'kanspira_admin_unlocked';
     let adminPin = '';
 
     const verEl = document.getElementById('adminVersionText');
     if (verEl) verEl.textContent = `v${APP_VERSION} (Neo-Brutalism Edition)`;
 
     const renderAdminState = () => {
-      const unlocked = sessionStorage.getItem(ADMIN_KEY) === '1';
+      const unlocked =
+        sessionStorage.getItem(ADMIN_SESSION_KEY) === '1' &&
+        Boolean(sessionStorage.getItem(ADMIN_PIN_KEY));
       pinGate.classList.toggle('hidden', unlocked);
       content.classList.toggle('hidden', !unlocked);
       if (unlocked) {
@@ -1800,6 +2033,9 @@
       const toggle = document.getElementById('adminMaintToggle');
       const statusText = document.getElementById('adminMaintStatusText');
       const liveBadge = document.getElementById('adminLiveStatusBadge');
+      const annToggle = document.getElementById('adminAnnounceToggle');
+      const annText = document.getElementById('adminAnnounceText');
+      const badWordsEl = document.getElementById('adminBadWordsInput');
       const url = getGasUrl();
       if (!url) {
         statusText.textContent = 'URL Google Apps Script belum diisi di app.js';
@@ -1807,16 +2043,27 @@
         return;
       }
       try {
-        const resp = await fetch(`${url}?action=adminStats&t=${Date.now()}`);
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const json = await resp.json();
-        if (!json || !json.ok) throw new Error(json?.error || 'Server error');
+        const pin = sessionStorage.getItem(ADMIN_PIN_KEY) || '';
+        const json = await syncPostToCloud({ action: 'adminStats', pin });
+        if (!json || !json.ok) {
+          if (json && json.unauthorized) {
+            sessionStorage.removeItem(ADMIN_SESSION_KEY);
+            sessionStorage.removeItem(ADMIN_PIN_KEY);
+            renderAdminState();
+            return;
+          }
+          throw new Error(json?.error || 'Server error');
+        }
         const isMaint = Boolean(json?.maintenance);
         toggle.checked = isMaint;
         statusText.textContent = isMaint
           ? 'Aktif — Pengunjung diarahkan ke maintenance.html'
           : 'Nonaktif — Aplikasi berjalan normal';
         liveBadge.textContent = isMaint ? '🛠️ MAINTENANCE' : '🟢 NORMAL';
+
+        if (annToggle) annToggle.checked = Boolean(json?.announcementEnabled);
+        if (annText) annText.value = String(json?.announcementText || '');
+        if (badWordsEl) badWordsEl.value = String(json?.badWords || '');
 
         document.getElementById('adminStatTotalAsp').textContent = String(json?.totalAspirations ?? 0);
         document.getElementById('adminStatVerified').textContent = String(json?.verifiedAspirations ?? 0);
@@ -1848,7 +2095,7 @@
       }
     };
 
-    const handleAdminKey = (key) => {
+    const handleAdminKey = async (key) => {
       const errEl = document.getElementById('adminPinError');
       const dotsEl = document.getElementById('adminPinDots');
       errEl.textContent = '';
@@ -1863,12 +2110,23 @@
         d.classList.toggle('filled', idx < adminPin.length);
       });
       if (adminPin.length === 4) {
-        if (adminPin === TEACHER_PIN) {
-          sessionStorage.setItem(ADMIN_KEY, '1');
+        const enteredPin = adminPin;
+        const url = getGasUrl();
+        if (!url) {
+          errEl.textContent = 'URL Google Apps Script belum dikonfigurasi.';
+          adminPin = '';
+          document.querySelectorAll('#adminPinDots .pin-dot').forEach((d) => d.classList.remove('filled'));
+          return;
+        }
+        errEl.textContent = 'Memverifikasi PIN... ⏳';
+        const res = await syncPostToCloud({ action: 'verifyPin', role: 'admin', pin: enteredPin });
+        if (res && res.ok && res.valid) {
+          sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+          sessionStorage.setItem(ADMIN_PIN_KEY, enteredPin);
           showToast('Control Panel terbuka ✓', 'success');
           renderAdminState();
         } else {
-          errEl.textContent = 'PIN salah. Coba lagi (Default: 2020).';
+          errEl.textContent = 'PIN salah atau server tidak merespons.';
           dotsEl.classList.remove('shake');
           void dotsEl.offsetWidth;
           dotsEl.classList.add('shake');
@@ -1886,7 +2144,8 @@
     });
 
     document.getElementById('adminLockBtn')?.addEventListener('click', () => {
-      sessionStorage.removeItem(ADMIN_KEY);
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      sessionStorage.removeItem(ADMIN_PIN_KEY);
       renderAdminState();
       showToast('Control Panel dikunci 🔒');
     });
@@ -1896,7 +2155,8 @@
       const statusText = document.getElementById('adminMaintStatusText');
       const liveBadge = document.getElementById('adminLiveStatusBadge');
       statusText.textContent = 'Menyimpan ke server... ⏳';
-      const res = await syncPostToCloud({ action: 'setMaintenance', maintenance: nextVal });
+      const pin = sessionStorage.getItem(ADMIN_PIN_KEY) || '';
+      const res = await syncPostToCloud({ action: 'setMaintenance', pin, maintenance: nextVal });
       if (res && (res.ok || res.opaque)) {
         statusText.textContent = nextVal
           ? 'Aktif — Pengunjung diarahkan ke maintenance.html'
@@ -1907,6 +2167,32 @@
         e.target.checked = !nextVal;
         statusText.textContent = 'Gagal menyimpan perubahan';
         showToast('Gagal mengubah status server', 'error');
+      }
+    });
+
+    document.getElementById('adminSaveConfigBtn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('adminSaveConfigBtn');
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan... ⏳';
+      const pin = sessionStorage.getItem(ADMIN_PIN_KEY) || '';
+      const announcementEnabled = Boolean(document.getElementById('adminAnnounceToggle')?.checked);
+      const announcementText = String(document.getElementById('adminAnnounceText')?.value || '').trim();
+      const badWords = String(document.getElementById('adminBadWordsInput')?.value || '').trim();
+
+      const res = await syncPostToCloud({
+        action: 'saveConfig',
+        pin,
+        announcementEnabled,
+        announcementText,
+        badWords
+      });
+      btn.disabled = false;
+      btn.textContent = prevText;
+      if (res && (res.ok || res.opaque)) {
+        showToast('Pengumuman & filter kata tersimpan ✓', 'success');
+      } else {
+        showToast('Gagal menyimpan pengaturan', 'error');
       }
     });
 
@@ -2041,6 +2327,8 @@
     if (verBuild) verBuild.textContent = `v${APP_VERSION} (Neo-Brutalism Edition)`;
 
     if (document.getElementById('wizardCard')) {
+      getOrCreateDeviceId();
+      renderQuotaBanner(getEffectiveQuota());
       const hasDraft = loadDraft();
       syncStep1Selections();
       renderRatingCards();

@@ -21,12 +21,17 @@
 <body>
   <!-- Main Content -->
   <main class="app-main">
-    <!-- Cooldown Notice -->
-    <div id="cooldownBanner" class="cooldown-banner hidden" role="status" aria-live="polite">
-      <div class="cooldown-icon" aria-hidden="true">⏳</div>
-      <div class="cooldown-text">
-        <strong>Jeda Pengiriman Aktif</strong>
-        <p>Terima kasih sudah memberi aspirasi! Kamu bisa mengirim lagi dalam <span id="cooldownSeconds">30</span> detik.</p>
+    <div id="announcementBanner" class="announcement-banner hidden" role="region" aria-label="Pengumuman"></div>
+
+    <!-- Kuota Mingguan Habis State -->
+    <div id="quotaExhaustedCard" class="success-card hidden" role="status" aria-live="polite">
+      <div class="success-icon-wrap" aria-hidden="true">🎟️</div>
+      <h2>Kuota Minggu Ini Terpenuhi (0/3)</h2>
+      <p>Kamu sudah mengirim 3 aspirasi dalam 7 hari terakhir. Silakan kirim masukan lagi minggu depan.</p>
+      <div style="display:flex;justify-content:center;margin-top:14px;">
+        <a href="./index.html" class="btn-secondary" style="text-decoration:none;">
+          Kembali ke Beranda
+        </a>
       </div>
     </div>
 
@@ -308,9 +313,10 @@
       <h2>Aspirasi Berhasil Terkirim!</h2>
       <p>Terima kasih sudah ikut memajukan kantin. Masukanmu langsung tercatat untuk dievaluasi pembina kantin.</p>
       <div id="successSummary" class="success-summary"></div>
+      <div id="successQuotaInfo" class="success-quota-pill"></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
         <button type="button" id="sendAnotherBtn" class="btn-primary" style="margin-left:0;">
-          Isi Aspirasi Lagi
+          Kirim Aspirasi Lagi
         </button>
         <a href="./index.html" class="btn-secondary" style="text-decoration:none;">
           Kembali ke Beranda

@@ -136,6 +136,42 @@
             </div>
           </div>
 
+          <!-- Pengumuman Real-Time -->
+          <div class="panel-card" style="margin-bottom:16px;box-shadow:var(--shadow-sm);padding:14px;">
+            <div class="anon-box" style="background:var(--surface-soft);margin-bottom:12px;">
+              <div class="anon-info">
+                <span class="anon-title">📢 Pengumuman Real-Time</span>
+                <span class="anon-desc">Tampilkan banner pengumuman di Halaman Siswa &amp; Guru.</span>
+              </div>
+              <label class="switch" aria-label="Aktifkan Pengumuman">
+                <input type="checkbox" id="adminAnnounceToggle">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <label for="adminAnnounceText" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;">Isi Teks Pengumuman</label>
+            <input
+              type="text"
+              id="adminAnnounceText"
+              class="modern-input"
+              maxlength="180"
+              placeholder="Contoh: Kantin tutup jam 14.00 hari Jumat karena rapat pembina."
+              style="margin-bottom:14px;"
+            >
+
+            <label for="adminBadWordsInput" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;">🛡️ Daftar Kata Terlarang (pisahkan dengan koma)</label>
+            <textarea
+              id="adminBadWordsInput"
+              class="modern-textarea"
+              rows="3"
+              placeholder="Contoh: kata1, kata2, kata3"
+              style="margin-bottom:12px;"
+            ></textarea>
+
+            <button type="button" id="adminSaveConfigBtn" class="btn-primary" style="margin-left:0;width:100%;">
+              💾 Simpan Pengumuman &amp; Filter Kata
+            </button>
+          </div>
+
           <!-- Ringkasan Suara & Pemakaian -->
           <div class="mini-stat-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:18px;">
             <div class="mini-stat-box" style="background:var(--blue-soft);">
