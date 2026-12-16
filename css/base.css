@@ -397,11 +397,20 @@ select,
 }
 
 /* ==================== PWA CENTER INSTALL MODAL ==================== */
+html.modal-open,
+body.modal-open {
+  overflow: hidden !important;
+  height: 100vh !important;
+  touch-action: none !important;
+}
+
 .pwa-modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 950;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(17, 17, 17, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -419,13 +428,13 @@ select,
 }
 
 .pwa-modal-card {
-  width: 100%;
-  max-width: 380px;
+  width: 90%;
+  max-width: 360px;
   background: #FAF8F1;
   border: 3px solid #111111;
   border-radius: var(--radius-lg);
   box-shadow: 6px 6px 0 #111111;
-  padding: 24px 20px 20px;
+  padding: 24px;
   text-align: center;
   transform: scale(0.92) translateY(12px);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -436,125 +445,92 @@ select,
 }
 
 .pwa-modal-icon {
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 14px;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
   display: block;
-  border-radius: 16px;
-  border: 3px solid #111111;
-  box-shadow: 4px 4px 0 #111111;
+  border-radius: 14px;
+  border: 2.5px solid #111111;
+  box-shadow: 3px 3px 0 #111111;
   background: #ffffff;
 }
 
 .pwa-modal-title {
   font-family: var(--font-display);
-  font-size: 1.28rem;
+  font-size: 1.25rem;
   font-weight: 800;
   color: #111111;
-  line-height: 1.2;
-  margin-bottom: 8px;
+  line-height: 1.25;
+  margin-top: 16px;
 }
 
-.pwa-modal-badge {
-  display: inline-block;
-  background: var(--mint-soft);
-  color: #111111;
-  border: 2px solid #111111;
-  border-radius: 999px;
-  font-size: 0.74rem;
-  font-weight: 800;
-  padding: 4px 12px;
-  margin-bottom: 16px;
-}
-
-.pwa-modal-benefits {
-  list-style: none;
-  text-align: left;
-  background: #ffffff;
-  border: 2px solid #111111;
-  border-radius: var(--radius-md);
-  padding: 12px 14px;
-  margin-bottom: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.pwa-modal-benefits li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: #111111;
-  line-height: 1.35;
-}
-
-.pwa-check-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  background: #FACC15;
-  border: 2px solid #111111;
-  border-radius: 6px;
-  font-size: 0.72rem;
-  font-weight: 900;
-  line-height: 1;
+.pwa-modal-desc {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #444444;
+  line-height: 1.5;
+  margin-top: 8px;
 }
 
 .pwa-manual-steps {
   background: #FEF3C7;
   border: 2px dashed #111111;
-  border-radius: var(--radius-md);
-  padding: 12px 14px;
-  margin-bottom: 16px;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: 14px;
   text-align: left;
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: #111111;
   line-height: 1.45;
 }
 
 .pwa-manual-steps strong {
   display: block;
-  margin-bottom: 4px;
-  font-size: 0.84rem;
+  margin-bottom: 3px;
+  font-size: 0.82rem;
+}
+
+.pwa-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.pwa-modal-dismiss-btn {
+  background: #FFFFFF;
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 10px;
+  padding: 11px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.pwa-modal-dismiss-btn:active {
+  background: #F3F4F6;
 }
 
 .pwa-modal-install-btn {
-  width: 100%;
   background: #FACC15;
   color: #111111;
-  border: 3px solid #111111;
-  border-radius: var(--radius-sm);
-  box-shadow: 4px 4px 0 #111111;
+  border: 2px solid #111111;
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 #111111;
+  padding: 11px;
   font-family: var(--font-display);
-  font-size: 0.95rem;
-  font-weight: 800;
-  padding: 12px 16px;
+  font-size: 0.9rem;
+  font-weight: 700;
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
-  margin-bottom: 10px;
 }
 
 .pwa-modal-install-btn:active {
   transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 #111111;
-}
-
-.pwa-modal-dismiss-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-  font-weight: 700;
-  padding: 6px 10px;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  box-shadow: 1px 1px 0 #111111;
 }
 
 /* ==================== MAIN CONTAINER ==================== */

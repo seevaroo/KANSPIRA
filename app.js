@@ -1655,6 +1655,8 @@
         if (manualStepsBox) manualStepsBox.classList.remove('hidden');
         if (installNowBtn) installNowBtn.classList.add('hidden');
       }
+      document.documentElement.classList.add('modal-open');
+      document.body.classList.add('modal-open');
       installModal.classList.remove('hidden');
       requestAnimationFrame(() => {
         installModal.classList.add('show');
@@ -1662,6 +1664,8 @@
     }
 
     function hideInstallModal() {
+      document.documentElement.classList.remove('modal-open');
+      document.body.classList.remove('modal-open');
       if (!installModal) return;
       installModal.classList.remove('show');
       setTimeout(() => installModal.classList.add('hidden'), 240);
@@ -1697,14 +1701,17 @@
 
       if (installNowBtn) {
         installNowBtn.addEventListener('click', async () => {
+          document.documentElement.classList.remove('modal-open');
+          document.body.classList.remove('modal-open');
           if (!deferredPrompt) {
             if (manualStepsBox) manualStepsBox.classList.remove('hidden');
             return;
           }
-          deferredPrompt.prompt();
-          const choice = await deferredPrompt.userChoice;
+          const promptEvent = deferredPrompt;
           deferredPrompt = null;
           hideInstallModal();
+          promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
           if (choice && choice.outcome === 'accepted') {
             showToast('Aplikasi berhasil dipasang! 🎉', 'success');
           }

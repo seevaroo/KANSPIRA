@@ -283,21 +283,18 @@
   <!-- PWA Center Install Modal -->
   <div id="pwaInstallModal" class="pwa-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle">
     <div class="pwa-modal-card">
-      <img src="./icons/icon.svg" alt="Ikon KANSPIRA" class="pwa-modal-icon" width="72" height="72">
-      <h3 id="pwaModalTitle" class="pwa-modal-title">Install KANSPIRA</h3>
-      <span class="pwa-modal-badge">Aplikasi Ringan • Tanpa Play Store</span>
-      <ul class="pwa-modal-benefits">
-        <li><span class="pwa-check-badge" aria-hidden="true">✓</span><span>Akses 1-klik langsung dari layar utama HP</span></li>
-        <li><span class="pwa-check-badge" aria-hidden="true">✓</span><span>Tampilan layar penuh seperti aplikasi native</span></li>
-        <li><span class="pwa-check-badge" aria-hidden="true">✓</span><span>Hemat kuota &amp; tetap cepat dibuka</span></li>
-      </ul>
+      <img src="./icons/icon.svg" alt="Ikon KANSPIRA" class="pwa-modal-icon" width="64" height="64">
+      <h3 id="pwaModalTitle" class="pwa-modal-title">Pasang KANSPIRA di HP</h3>
+      <p class="pwa-modal-desc">Tambahkan ke layar utama biar bisa kirim aspirasi kantin lebih cepat tanpa perlu buka link browser lagi.</p>
       <div id="pwaManualSteps" class="pwa-manual-steps hidden">
         <strong>Cara Pasang Manual:</strong>
         1. Ketuk ikon Bagikan / Menu titik tiga<br>
         2. Pilih <em>Tambahkan ke Layar Utama</em>
       </div>
-      <button type="button" id="pwaInstallNowBtn" class="pwa-modal-install-btn">Pasang Sekarang</button>
-      <button type="button" id="pwaDismissBtn" class="pwa-modal-dismiss-btn">Nanti saja, lanjut di browser</button>
+      <div class="pwa-modal-actions">
+        <button type="button" id="pwaDismissBtn" class="pwa-modal-dismiss-btn">Nanti Saja</button>
+        <button type="button" id="pwaInstallNowBtn" class="pwa-modal-install-btn">Pasang</button>
+      </div>
     </div>
   </div>
 
