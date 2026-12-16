@@ -825,11 +825,22 @@
     ).toFixed(1);
 
     document.getElementById('successSummary').innerHTML = `
-      <div><strong>Jurusan:</strong> ${escapeHtml(newEntry.major)} (${escapeHtml(newEntry.authorName)})</div>
-      <div><strong>Waktu:</strong> ${escapeHtml(newEntry.time)}</div>
-      <div><strong>Rata-rata Penilaian:</strong> ${getEmojiForScore(Number(avg))} ${avg} / 5.0</div>
-      <div><strong>Favorit:</strong> ${newEntry.categories.map(escapeHtml).join(', ')}</div>
-      ${newEntry.menuSuggestion ? `<div><strong>Usulan Menu:</strong> ${escapeHtml(newEntry.menuSuggestion)}</div>` : ''}
+      <div class="sg-item">
+        <span class="sg-label">JURUSAN</span>
+        <span class="sg-value">${escapeHtml(newEntry.major)} (${escapeHtml(newEntry.authorName)})</span>
+      </div>
+      <div class="sg-item">
+        <span class="sg-label">WAKTU</span>
+        <span class="sg-value">${escapeHtml(newEntry.time)}</span>
+      </div>
+      <div class="sg-item">
+        <span class="sg-label">PENILAIAN</span>
+        <span class="sg-value">${avg} / 5.0</span>
+      </div>
+      <div class="sg-item">
+        <span class="sg-label">FAVORIT</span>
+        <span class="sg-value">${newEntry.categories.map(escapeHtml).join(', ')}</span>
+      </div>
     `;
 
     document.getElementById('wizardCard').classList.add('hidden');

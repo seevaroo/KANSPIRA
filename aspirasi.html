@@ -308,19 +308,33 @@
     </div>
 
     <!-- Success State -->
-    <div id="studentSuccess" class="success-card hidden" role="status" aria-live="polite">
-      <div class="success-icon-wrap" aria-hidden="true">🎉</div>
-      <h2>Aspirasi Berhasil Terkirim!</h2>
-      <p>Terima kasih sudah ikut memajukan kantin. Masukanmu langsung tercatat untuk dievaluasi pembina kantin.</p>
-      <div id="successSummary" class="success-summary"></div>
-      <div id="successQuotaInfo" class="success-quota-pill"></div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
-        <button type="button" id="sendAnotherBtn" class="btn-primary" style="margin-left:0;">
-          Kirim Aspirasi Lagi
-        </button>
-        <a href="./index.html" class="btn-secondary" style="text-decoration:none;">
-          Kembali ke Beranda
-        </a>
+    <div id="studentSuccess" class="wizard-card hidden" role="status" aria-live="polite">
+      <div class="window-bar" aria-hidden="true">
+        <div class="window-dots">
+          <span class="w-dot w-pink"></span>
+          <span class="w-dot w-yellow"></span>
+          <span class="w-dot w-mint"></span>
+        </div>
+        <span class="window-title">ASPIRASI_SISWA.EXE</span>
+      </div>
+      <div class="success-window-body">
+        <div class="success-check-box" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <h2 class="success-window-title">Aspirasi Terkirim!</h2>
+        <p class="success-window-sub">Masukanmu sudah masuk ke rekap evaluasi kantin.</p>
+        <div id="successSummary" class="success-grid-box"></div>
+        <div id="successQuotaInfo" class="success-quota-bar"></div>
+        <div class="success-actions-stack">
+          <button type="button" id="sendAnotherBtn" class="success-btn-yellow">
+            Kirim Aspirasi Lagi
+          </button>
+          <a href="./index.html" class="success-btn-white">
+            Kembali ke Beranda
+          </a>
+        </div>
       </div>
     </div>
   </main>
