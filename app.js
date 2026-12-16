@@ -666,16 +666,75 @@
     window.location.href = './kuota-habis.html';
   }
 
+  let currentAnnouncement = { active: false, text: '' };
+  let pendingAnnouncementAutoShow = false;
+
+  function hashAnnouncementText(str) {
+    let hash = 5381;
+    for (let i = 0; i < str.length; i++) {
+      hash = ((hash << 5) + hash + str.charCodeAt(i)) | 0;
+    }
+    return String(hash >>> 0);
+  }
+
+  function openAnnouncementModal() {
+    const modal = document.getElementById('announcementModal');
+    const bodyEl = document.getElementById('announcementModalBody');
+    if (!modal || !bodyEl) return;
+
+    bodyEl.textContent =
+      currentAnnouncement.active && currentAnnouncement.text
+        ? currentAnnouncement.text
+        : 'Belum ada pengumuman baru saat ini.';
+
+    document.documentElement.classList.add('modal-open');
+    document.body.classList.add('modal-open');
+    modal.classList.remove('hidden');
+    requestAnimationFrame(() => {
+      modal.classList.add('show');
+    });
+  }
+
+  function closeAnnouncementModal() {
+    const modal = document.getElementById('announcementModal');
+    if (currentAnnouncement.active && currentAnnouncement.text) {
+      try {
+        sessionStorage.setItem(
+          `kanspira_ann_seen_${hashAnnouncementText(currentAnnouncement.text)}`,
+          '1'
+        );
+      } catch {
+        // Ignore sessionStorage error
+      }
+    }
+    document.documentElement.classList.remove('modal-open');
+    document.body.classList.remove('modal-open');
+    if (!modal) return;
+    modal.classList.remove('show');
+    setTimeout(() => modal.classList.add('hidden'), 240);
+  }
+
   function renderAnnouncementBanner(enabled, text) {
-    const el = document.getElementById('announcementBanner');
-    if (!el) return;
     const cleanText = String(text || '').trim();
-    if (enabled && cleanText) {
-      el.innerHTML = `<span class="announcement-badge">Pengumuman</span><span class="selectable-text">${escapeHtml(cleanText)}</span>`;
-      el.classList.remove('hidden');
+    const isActive = Boolean(enabled && cleanText);
+    currentAnnouncement = { active: isActive, text: cleanText };
+
+    const headerDot = document.getElementById('headerBellDot');
+    const sidebarDot = document.getElementById('sidebarBellDot');
+    if (headerDot) headerDot.classList.toggle('hidden', !isActive);
+    if (sidebarDot) sidebarDot.classList.toggle('hidden', !isActive);
+
+    if (!isActive || !document.getElementById('announcementModal')) return;
+
+    const seenKey = `kanspira_ann_seen_${hashAnnouncementText(cleanText)}`;
+    if (sessionStorage.getItem(seenKey) === '1') return;
+
+    const installModal = document.getElementById('pwaInstallModal');
+    const isInstallOpen = installModal && !installModal.classList.contains('hidden');
+    if (isInstallOpen) {
+      pendingAnnouncementAutoShow = true;
     } else {
-      el.classList.add('hidden');
-      el.innerHTML = '';
+      openAnnouncementModal();
     }
   }
 
@@ -1858,6 +1917,18 @@
       });
     }
 
+    document.getElementById('announcementBellBtn')?.addEventListener('click', openAnnouncementModal);
+    document.getElementById('sidebarAnnouncementBtn')?.addEventListener('click', () => {
+      closeSidebar();
+      openAnnouncementModal();
+    });
+    document.getElementById('closeAnnouncementBtn')?.addEventListener('click', closeAnnouncementModal);
+    document.getElementById('announcementModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'announcementModal') {
+        closeAnnouncementModal();
+      }
+    });
+
     // Redirect link "Isi Aspirasi" ke kuota-habis.html jika kuota sudah 0/3
     document.addEventListener('click', (e) => {
       const aspLink = e.target.closest('a[href$="aspirasi.html"]');
@@ -1919,7 +1990,13 @@
       document.body.classList.remove('modal-open');
       if (!installModal) return;
       installModal.classList.remove('show');
-      setTimeout(() => installModal.classList.add('hidden'), 240);
+      setTimeout(() => {
+        installModal.classList.add('hidden');
+        if (pendingAnnouncementAutoShow) {
+          pendingAnnouncementAutoShow = false;
+          openAnnouncementModal();
+        }
+      }, 240);
     }
 
     if (installModal) {

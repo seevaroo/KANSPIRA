@@ -372,6 +372,7 @@ select,
 }
 
 .snav-icon {
+  position: relative;
   width: 32px;
   height: 32px;
   display: inline-flex;
@@ -747,6 +748,116 @@ body.modal-open {
 
 .success-btn-yellow:not(:disabled):active,
 .success-btn-white:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #111111;
+}
+
+/* ==================== BELL BUTTON & ANNOUNCEMENT MODAL ==================== */
+.bell-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: #FFFFFF;
+  border: 2px solid #111111;
+  border-radius: 10px;
+  box-shadow: 2px 2px 0 #111111;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.bell-icon-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 #111111;
+}
+
+.bell-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  background: #EF4444;
+  border: 1.5px solid #111111;
+  border-radius: 999px;
+}
+
+.bell-dot.hidden {
+  display: none !important;
+}
+
+.snav-icon .bell-dot {
+  top: 2px;
+  right: 2px;
+}
+
+.announcement-modal-card {
+  width: 90%;
+  max-width: 380px;
+  background: #FAF8F1;
+  border: 3px solid #111111;
+  box-shadow: 6px 6px 0 #111111;
+  border-radius: 14px;
+  padding: 24px;
+  text-align: center;
+  transform: scale(0.92) translateY(12px);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pwa-modal-overlay.show .announcement-modal-card {
+  transform: scale(1) translateY(0);
+}
+
+.announcement-icon-box {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  background: #FACC15;
+  border: 2.5px solid #111111;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 #111111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.announcement-modal-title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #111111;
+  margin-bottom: 10px;
+  line-height: 1.25;
+}
+
+.announcement-modal-body {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #222222;
+  white-space: pre-line;
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.announcement-modal-btn {
+  width: 100%;
+  background: #FACC15;
+  color: #111111;
+  border: 2.5px solid #111111;
+  box-shadow: 3px 3px 0 #111111;
+  border-radius: 10px;
+  padding: 12px;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.announcement-modal-btn:active {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 #111111;
 }
