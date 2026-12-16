@@ -144,8 +144,26 @@
     }
   }
 
+  function hasRealDraftContent(data) {
+    if (!data) return false;
+    return Boolean(
+      (data.major && String(data.major).trim()) ||
+      (Array.isArray(data.categories) && data.categories.length > 0) ||
+      (data.ratings && Object.values(data.ratings).some((v) => Number(v) > 0)) ||
+      (data.time && String(data.time).trim()) ||
+      (Array.isArray(data.complaints) && data.complaints.length > 0) ||
+      (data.menuSuggestion && String(data.menuSuggestion).trim()) ||
+      (data.notes && String(data.notes).trim()) ||
+      (data.authorName && String(data.authorName).trim())
+    );
+  }
+
   function saveDraft() {
     try {
+      if (!hasRealDraftContent(wizardData)) {
+        clearDraft();
+        return;
+      }
       localStorage.setItem(DRAFT_KEY, JSON.stringify({ step: currentStep, data: wizardData }));
     } catch {
       // Ignore storage quota errors for draft
@@ -157,7 +175,10 @@
       const raw = localStorage.getItem(DRAFT_KEY);
       if (!raw) return false;
       const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.data) return false;
+      if (!parsed || !parsed.data || !hasRealDraftContent(parsed.data)) {
+        clearDraft();
+        return false;
+      }
       const d = parsed.data;
       wizardData.major = d.major || '';
       wizardData.categories = Array.isArray(d.categories) ? d.categories : [];
@@ -174,16 +195,9 @@
       wizardData.anonymous = typeof d.anonymous === 'boolean' ? d.anonymous : true;
       wizardData.authorName = d.authorName || '';
       currentStep = Math.max(1, Math.min(3, Number(parsed.step || 1)));
-      return Boolean(
-        wizardData.major ||
-        wizardData.categories.length ||
-        Object.values(wizardData.ratings).some(Boolean) ||
-        wizardData.time ||
-        wizardData.complaints.length ||
-        wizardData.menuSuggestion ||
-        wizardData.notes
-      );
+      return true;
     } catch {
+      clearDraft();
       return false;
     }
   }
@@ -232,7 +246,7 @@
     });
   }
 
-  function showToast(message, type = 'default') {
+  function showToast(message, type = 'default', duration = 3000) {
     const container = document.getElementById('toastContainer');
     if (!container) return;
     container.innerHTML = '';
@@ -242,7 +256,7 @@
     container.appendChild(toast);
     setTimeout(() => {
       toast.remove();
-    }, 3000);
+    }, duration);
   }
 
   // ==================== NAVIGATION & SIDEBAR ====================
@@ -2033,7 +2047,7 @@
       updateWizardUI();
       refreshCooldownUI();
       if (hasDraft) {
-        showToast('Draf dipulihkan ✓', 'success');
+        showToast('Draf dipulihkan ✓', 'success', 4000);
       }
     }
     bindEvents();

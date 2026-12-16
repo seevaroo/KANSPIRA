@@ -262,7 +262,8 @@ select,
   inset: 0;
   z-index: 70;
   background: rgba(17, 17, 17, 0.48);
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .app-sidebar {
@@ -272,7 +273,11 @@ select,
   bottom: 0;
   width: min(300px, 84vw);
   z-index: 80;
-  background: var(--bg);
+  background-color: #FAF8F1;
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
   border-right: var(--border);
   box-shadow: 6px 0 0 var(--ink);
   display: flex;
@@ -329,7 +334,7 @@ select,
   padding: 18px 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   flex: 1;
 }
 
@@ -340,22 +345,30 @@ select,
   width: 100%;
   text-align: left;
   padding: 12px 14px;
-  border-radius: var(--radius-md);
-  border: 2px solid transparent;
-  background: transparent;
+  border-radius: 12px;
+  border: 2px solid #111111;
+  background: #FFFFFF;
+  box-shadow: 2px 2px 0 #111111;
   color: var(--ink);
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.12s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
 }
 
-.sidebar-nav-btn:hover {
-  background: rgba(17, 17, 17, 0.06);
+.sidebar-nav-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 #111111;
 }
 
 .sidebar-nav-btn.active {
-  background: var(--mint);
-  border-color: var(--ink);
+  background: #34D399;
+  border-color: #111111;
+  box-shadow: 3px 3px 0 #111111;
+}
+
+.sidebar-nav-btn.active .snav-text small {
+  color: #111111;
+  opacity: 0.85;
 }
 
 .snav-icon {
