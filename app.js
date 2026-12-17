@@ -679,6 +679,17 @@
     close_time: '15:00'
   };
 
+  function formatTimeClean(val, fallback = '06:30', forDisplay = false) {
+    const match = String(val || '').match(/(\d{1,2})[:.](\d{2})/);
+    let hhmm = fallback;
+    if (match) {
+      const hh = String(Math.min(23, Math.max(0, Number(match[1])))).padStart(2, '0');
+      const mm = String(Math.min(59, Math.max(0, Number(match[2])))).padStart(2, '0');
+      hhmm = `${hh}:${mm}`;
+    }
+    return forDisplay ? hhmm.replace(':', '.') : hhmm;
+  }
+
   function checkLocalScheduleClosed(schedule) {
     const cfg = schedule || currentSchedule;
     if (!cfg || cfg.enabled === false) return false;
@@ -701,8 +712,8 @@
         .split(',')
         .map((d) => d.trim())
         .filter(Boolean);
-      const openTime = String(cfg.open_time || '06:30').trim();
-      const closeTime = String(cfg.close_time || '15:00').trim();
+      const openTime = formatTimeClean(cfg.open_time, '06:30');
+      const closeTime = formatTimeClean(cfg.close_time, '15:00');
 
       if (!openDays.includes(day)) return true;
       if (currentHHmm < openTime || currentHHmm >= closeTime) return true;
@@ -742,9 +753,9 @@
     if (titleEl) titleEl.textContent = 'Layanan Aspirasi Sedang Tutup';
     if (bodyEl) {
       const daysText = formatScheduleDaysText(cfg.open_days);
-      const openDot = String(cfg.open_time || '06:30').replace(':', '.');
-      const closeDot = String(cfg.close_time || '15:00').replace(':', '.');
-      bodyEl.textContent = `Pengisian aspirasi kantin dibuka setiap ${daysText} pukul ${openDot} – ${closeDot} WIB. Silakan kembali pada jam operasional.`;
+      const openDot = formatTimeClean(cfg.open_time, '06:30', true);
+      const closeDot = formatTimeClean(cfg.close_time, '15:00', true);
+      bodyEl.textContent = `Pengisian aspirasi kantin dibuka setiap ${daysText}, pukul ${openDot} – ${closeDot} WIB. Silakan kembali pada jam operasional.`;
     }
     if (btnEl) btnEl.classList.remove('hidden');
   }
@@ -879,17 +890,7 @@
         saveAspirations();
         renderDashboard();
         if (typeof json.announcementEnabled !== 'undefined') {
-          isWeekendClosedActive = Boolean(json.weekend_closed);
-      if (isWeekendClosedActive && document.getElementById('wizardCard')) {
-        window.location.replace('./tutup-akhir-pekan.html');
-        return;
-      }
-      if (!isWeekendClosedActive && path.endsWith('tutup-akhir-pekan.html')) {
-        window.location.replace('./index.html');
-        return;
-      }
-
-      renderAnnouncementBanner(json.announcementEnabled, json.announcementText);
+          renderAnnouncementBanner(json.announcementEnabled, json.announcementText);
         }
         if (showNotice) showToast('Data tersinkronkan ✓', 'success');
         return true;
@@ -2098,10 +2099,6 @@
 
     // Physical keyboard support for Sidebar Escape & PIN
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isServiceClosedActive && document.getElementById('serviceClosedModal')) {
-        e.preventDefault();
-        return;
-      }
       if (e.key === 'Escape' && document.getElementById('appSidebar')?.classList.contains('open')) {
         closeSidebar();
         return;
@@ -2359,8 +2356,8 @@
       });
       const openTimeEl = document.getElementById('cfgOpenTime');
       const closeTimeEl = document.getElementById('cfgCloseTime');
-      if (openTimeEl && cfg.open_time) openTimeEl.value = cfg.open_time;
-      if (closeTimeEl && cfg.close_time) closeTimeEl.value = cfg.close_time;
+      if (openTimeEl) openTimeEl.value = formatTimeClean(cfg.open_time, '06:30');
+      if (closeTimeEl) closeTimeEl.value = formatTimeClean(cfg.close_time, '15:00');
     };
 
     const loadAdminMaintStatus = async () => {
