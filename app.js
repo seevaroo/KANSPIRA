@@ -2479,6 +2479,20 @@
       if (btn) handleAdminKey(btn.dataset.adminKey);
     });
 
+    document.addEventListener('keydown', (e) => {
+      if (pinGate.classList.contains('hidden')) return;
+      if (['Tab', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.key)) return;
+      if (/^[0-9]$/.test(e.key)) {
+        handleAdminKey(e.key);
+      } else if (e.keyCode >= 96 && e.keyCode <= 105) {
+        handleAdminKey(String(e.keyCode - 96));
+      } else if (e.key === 'Backspace' || e.key === 'Delete') {
+        handleAdminKey('back');
+      } else if (e.key === 'Escape') {
+        handleAdminKey('clear');
+      }
+    });
+
     document.getElementById('adminLockBtn')?.addEventListener('click', () => {
       sessionStorage.removeItem(ADMIN_SESSION_KEY);
       sessionStorage.removeItem(ADMIN_PIN_KEY);
