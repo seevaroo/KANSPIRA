@@ -1,4 +1,4 @@
-# PRD Ringkas — KANSPIRA (Kantin Aspirasi Sekolah)
+# PRD Ringkas — KANSPIRA (Kantin Aspirasi Siswa)
 
 ## 1. Ringkasan Produk
 Aplikasi web & PWA/APK ringan untuk menampung aspirasi, saran, dan laporan terkait kantin sekolah secara tertib, terukur, dan bisa diakses tanpa perlu instalasi dari Google Play Store. Dirancang dengan arsitektur white-label (Google Apps Script + Google Sheets) agar mudah diduplikasi ke sekolah lain.
